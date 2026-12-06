@@ -4,7 +4,7 @@
 
 ## 1. 先用真实 Codex 对现有题完成一对 A/B
 
-- [ ] 1.1 在 `csv-import-v3` 上完成真实 Codex A/B 各一次并独立评分。按 design 固定同一基线、题面、provider、GPT-6.2 Sol 实际 ID、`high`、权限和 20 分钟时限；新建 A（不安装）/B（官方安装）的隔离运行单元。先记录 A 无残留、B 的官方安装和实际 Catalog/Skill 交付，核实同一模式及生效模型；如 `exec` 不支持则在任务前改用两组同一 TUI 路径，不模拟 Hook 或加提示。只复用现有任务和 v2 verifier；停止每个 Agent 后截取候选、重放、独立验收，保留两个真实 slot 的逐次证据，即使未通过或不可判定也不替换原尝试。必要的 write scope 仅 `experiments/codex-lorelum-installation-pilot/` 的 pilot 锁与步骤，以及 `src/benchmark/autonomous-pack/` 的单个 evaluator 调用入口（只有手动调用无法复现时）；不先做泛化框架。若环境阻断，明确保留阻断信息，不假装完成本项。
+- [x] 1.1 在 `csv-import-v3` 上完成真实 Codex A/B 各一次并独立评分。按 design 固定同一基线、题面、provider、GPT-6.2 Sol 实际 ID、`high`、权限和 20 分钟时限；新建 A（不安装）/B（官方安装）的隔离运行单元。先记录 A 无残留、B 的官方安装和实际 Catalog/Skill 交付，核实同一模式及生效模型；如 `exec` 不支持则在任务前改用两组同一 TUI 路径，不模拟 Hook 或加提示。只复用现有任务和 v2 verifier；停止每个 Agent 后截取候选、重放、独立验收，保留两个真实 slot 的逐次证据，即使未通过或不可判定也不替换原尝试。必要的 write scope 仅 `experiments/codex-lorelum-installation-pilot/` 的 pilot 锁与步骤，以及 `src/benchmark/autonomous-pack/` 的单个 evaluator 调用入口（只有手动调用无法复现时）；不先做泛化框架。若环境阻断，明确保留阻断信息，不假装完成本项。
 
 ## 2. 接入上游原题，再完成一对 A/B
 

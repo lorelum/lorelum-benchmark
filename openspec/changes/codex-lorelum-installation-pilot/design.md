@@ -34,7 +34,7 @@ Autonomous Pack v2 已有公开任务指纹、校准和隔离 verifier；其执�
 - 每次从各自只读基底重新创建运行单元（工作区、HOME、CODEX_HOME、临时目录、Lore Store/后端状态均独立）。白名单化继承环境、PATH、挂载与出站；两组相同任务工具权限、workspace-write、approval=never，禁网页搜索与外部 MCP；准备下载与任务 egress 分开，任务只需预注册模型入口与 B 的同端本地服务，不允许查看上游修复、benchmark checkout、先前会话或归档。授权客户端凭据经受控路径提供，Agent shell 不继承可转储密钥，不挂宿主账号目录或 Docker socket。隔离不是只改 `CODEX_HOME`；每次实际证明挂载、祖先配置、插件/Skill 发现及 PATH/Store 边界。非 treatment 配置以脱敏有效配置和公开输入 hash 核对。
 - 冻结 Codex provider、endpoint 身份、目标实际模型（GPT-6.2 Sol）及 `high`。`gpt-6.2-sol` 仅是待核验的路由 ID 候选；不根据 omp 模型名、旗标、CLI 转述或本机 Codex 配置宣称服务端实际路由。保存 Codex 生效设置和可获得的 provider 请求/响应模型与 effort 证据（不得保存密钥或上传完整请求）；实际路由/档位不可证、不可用或有自动回退时不得算有效对照，不能改用其他模型或档位。相同每次任务墙钟预算 20 分钟，从用户题面提交到进程及子进程停止；准备和独立验收各自计时。无 Codex 可审计的硬 token/金额控制不承诺该上限，拟用墙钟作为本 pilot 执行预算。
 - 先走原生 `codex exec --json` 候选路径：安装设置正常加载且通过官方方式信任 Hook；不加 `--ignore-user-config`、不绕过 Hook 信任、不用 `--ephemeral` 丢失可用证据。若同一版本非交互下不能证明真实 `SessionStart` Catalog 注入和 Skill 可用，**两组均**改用官方 Codex TUI（`codex --no-alt-screen`），采集会话/受控终端证据，不增加任务交互；不混用模式。模式用独立安装验证确定，不用已出分结果选择。两条路径都不能证明则停止并记录，不替用户手动跑 Hook 或伪造 Catalog。
-- 已核验：Linux `codex-cli 0.131.0` 与 Lore CLI 发行归档哈希，官方 plugin 安装/启用和 Pack 安装提交；供应商 Responses 单独探针回报 `gpt-6.2-sol` 与 `high`，不是 Codex 会话结果。产品源码 `SessionStart(startup)` 调用 `lore hook codex`，故障时可只返回 `continue`；仍需在隔离任务路径里取得 Catalog/Skill 证据。Docker Linux daemon 已恢复并执行仓库题校准，上游原题 verifier 尚未执行。
+- CSV 首对已验证原生 `codex exec --json`：B 的实际模型输入收到官方 Catalog 与 Skill，A 无残留，两组 Responses 请求及供应商回报均为 `gpt-6.2-sol` / `high`。未配置能力标志的准备 smoke 中，Codex 对非内置模型省略 `reasoning` 并收到 `medium`；该 smoke 不算 A/B。两组统一通过 `model_supports_reasoning_summaries=true` 使 Codex 发送 effort，并用 `model_reasoning_summary=\"none\"` 禁止附加 reasoning summary。参考运行手册和版本锁。
 
 ### 3. 实施命令与产物
 
@@ -46,6 +46,7 @@ bun --no-env-file run bench task inspect incubator/autonomous-pack/csv-import-v3
 timeout --kill-after=15s 1200s codex exec --json -C "$WORKSPACE" \
   --sandbox workspace-write --model "$MODEL_ID" \
   -c "model_provider=\"$PROVIDER_ID\"" -c 'model_reasoning_effort="high"' \
+  -c 'model_supports_reasoning_summaries=true' -c 'model_reasoning_summary="none"' \
   -c 'approval_policy="never"' \
   - < "$PROMPT" > "$TRACE" 2> "$STDERR"
 # 上游独立评测侧，先以独立 run_id 将 PREDICTIONS 设置为 gold 验证环境；

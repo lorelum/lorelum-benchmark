@@ -3,8 +3,12 @@
   "codex": {
     "version": "0.131.0",
     "linux_amd64_sha256": "f5b26732b76c9543742f7937a7c88f879e00c0a73b673008043a5cee63e8361d",
+    "binary_sha256": "e1c9f8d1c86082fdf9586a93f6c3b21f258afede6df0c095e7a36892c3139736",
+    "agent_image_id": "sha256:657ee0e01dc92847f05e83cdaf71e7575019cf38213bd3346451de6e519c7a1b",
     "requested_model": "gpt-6.2-sol",
     "reasoning_effort": "high",
+    "model_supports_reasoning_summaries": true,
+    "model_reasoning_summary": "none",
     "timeout_seconds": 1200
   },
   "installed": {
@@ -14,6 +18,10 @@
     "linux_amd64_sha256": "d3e208588cabc2722c45f6158e8006a7bd67c3fd7d798b4434053651c4ba419e",
     "pack": "agentic-coding@0.9.1",
     "pack_commit": "f3b0a27199b237a5c4e6102c461d1299d65c383e",
+    "binary_sha256": "ffd9c9c5ad36b9bc213a3b5093ebfbb987f139af93cf61d7323c82ee11d893c4",
+    "artifact_digest": "3dbc5ebb7a807724ef218b9c314c5ba81c83dee8f68fa597bbc365ce56b5edd1",
+    "pack_tree_sha256": "e7f0f29136f82537d1b4c8e76ce8d72bcc6f30aae051716834887b1c60f2bfc4",
+    "plugin_tree_sha256": "a90d9913acd97f0d3cd1c47c1784bc1c4d706a5475db66f004223f85d607360f",
     "retrieval": "product-default-local"
   },
   "repository_task": {
