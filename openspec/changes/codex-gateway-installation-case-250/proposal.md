@@ -2,7 +2,7 @@
 
 ## Why
 
-[#250](https://github.com/lorelum/lorelum-benchmark/issues/250) 为 [#248](https://github.com/lorelum/lorelum-benchmark/issues/248) 增加一个面向生产问题的开发案例。读者应能从同一道网关任务的两份补丁和独立验收结果，看出装上 Lorelum 后是否减少了超支、重复扣费或用量丢失，以及执行开销如何变化。
+[#248](https://github.com/lorelum/lorelum-benchmark/issues/248) 跟踪 Lorelum 的实际安装效果。当前开发案例聚焦生产网关，读者应能从同一道任务的两份补丁和独立验收结果，看出装上 Lorelum 后是否减少了超支、重复扣费或用量丢失，以及开销如何变化。CSV 和 Flask 已退出当前选题，相关运行保留作历史诊断。
 
 ## What Changes
 
