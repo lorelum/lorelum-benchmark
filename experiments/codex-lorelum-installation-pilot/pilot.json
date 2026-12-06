@@ -1,0 +1,41 @@
+{
+  "id": "codex-lorelum-installation-pilot-v1",
+  "codex": {
+    "version": "0.131.0",
+    "linux_amd64_sha256": "f5b26732b76c9543742f7937a7c88f879e00c0a73b673008043a5cee63e8361d",
+    "requested_model": "gpt-6.2-sol",
+    "reasoning_effort": "high",
+    "timeout_seconds": 1200
+  },
+  "installed": {
+    "plugin": "lorelum@lorelum-plugins",
+    "release": "v0.1.0-alpha.8",
+    "commit": "e70de63951e742c5f8a7dd960b9760f9c37eba83",
+    "linux_amd64_sha256": "d3e208588cabc2722c45f6158e8006a7bd67c3fd7d798b4434053651c4ba419e",
+    "pack": "agentic-coding@0.9.1",
+    "pack_commit": "f3b0a27199b237a5c4e6102c461d1299d65c383e",
+    "retrieval": "product-default-local"
+  },
+  "repository_task": {
+    "id": "csv-import-v3",
+    "root": "incubator/autonomous-pack/csv-import-v3",
+    "source_commit": "b1d78ac5c73aef00017cf1b891b89329c642c42c",
+    "input_sha256": "263f80df7c2a45fb51406dd5f51beb471bc9880b272b232e68cc11d9d02c60b5",
+    "verifier_sha256": "31cf162864b1502df8a32b1e06c18ffd9e0777c2f92f4e4fa9674347a24ac7da",
+    "verifier_image_id": "sha256:413b8a4f76862af9589cb857b88f3246ff2f3a3b65428b5f44884dd9309b1cd1"
+  },
+  "upstream_task": {
+    "id": "psf__requests-3362",
+    "dataset": "princeton-nlp/SWE-bench_Lite",
+    "dataset_commit": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+    "split": "test",
+    "parquet_sha256": "7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4",
+    "prompt_sha256": "c892f19e423f708b6b873b60423fee993d206cb4813a408e3031c8ea494e51d6",
+    "base_commit": "36453b95b13079296776d11b09cab2567ea3e703",
+    "environment_setup_commit": "36453b95b13079296776d11b09cab2567ea3e703",
+    "repository_version": "2.10",
+    "evaluator_commit": "3f01bd622c0a22c00406139f69a234ef08225f22",
+    "image": "swebench/sweb.eval.x86_64.psf_1776_requests-3362@sha256:d1c8c15eeb5e12b7eb3815307d1131d68c72d53419fa2f8b89bc46bc0009a61b"
+  },
+  "ordered_slots": ["csv-import-v3/A", "csv-import-v3/B", "psf__requests-3362/B", "psf__requests-3362/A"]
+}

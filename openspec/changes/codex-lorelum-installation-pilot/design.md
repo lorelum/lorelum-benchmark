@@ -8,6 +8,8 @@ Autonomous Pack v2 已有公开任务指纹、校准和隔离 verifier；其执�
 
 先完成一题两组真实端到端并复核，再接入第二题。两题只验证链路，预定分母四个，不创建 `results/records/` 正式记录、不改旧 revision 或历史结果、不扩展成通用宿主 adapter。不将任何检测、评分或统计工具装到 Agent 工作区。
 
+需求方在初始 Draft PR #249 创建且 strict validation 通过后确认：先完成 CSV 题的一对真实 A/B，保留四个预定 slot 的证据，再接入上游原题；官方接入、模型或隔离不可证时记录阻断，不替换模型、不模拟 Hook。后续正式确认、Fast、Pi 和 omp 不在本 PR 实施。
+
 ## Decisions
 
 ### 1. 开发题与独立 oracle
@@ -17,7 +19,7 @@ Autonomous Pack v2 已有公开任务指纹、校准和隔离 verifier；其执�
 | 本仓先跑 | `incubator/autonomous-pack/csv-import-v3`；本仓 `b1d78ac5c73aef00017cf1b891b89329c642c42c` | 原 `public/task.md` 与 `public/starter/`；不改题名或加 Lore 提示。逻辑记录、校验顺序、无效行不能占用 ID、请求间隔离是选择该题的理由，不另喂给 Agent。 | 现有 `coding-verifier/v1`，Python driver 和 candidate 分别挂载、无网络，通过既有 broker 完整判定语义结果。 |
 | 公开第二题 | [SWE-bench Lite test](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite/tree/6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2)，`psf__requests-3362`；[原始仓库提交](https://github.com/psf/requests/commit/36453b95b13079296776d11b09cab2567ea3e703) 与 `environment_setup_commit` 均为 `36453b95b13079296776d11b09cab2567ea3e703`，数据行 `version=2.10` | 固定 parquet 的原始 `problem_statement`（UTF-8 SHA-256 `c892f19e423f708b6b873b60423fee993d206cb4813a408e3031c8ea494e51d6`）和 base tree；不附 hints、上游修复、测试 patch 或完整数据行。题意是 `iter_content(decode_unicode=True)` 与文本行为的编码边界。 | [SWE-bench evaluator v3.0.17](https://github.com/SWE-bench/SWE-bench/tree/3f01bd622c0a22c00406139f69a234ef08225f22) 原 harness、Linux amd64 原 instance 环境、原 `FAIL_TO_PASS`/`PASS_TO_PASS` 和原 `resolved` 判定。不替写测试或评分。 |
 
-仓库题 `bench task inspect` 已读得 `input_sha256=d96f0c5ed7f78396072b8bb2d158ea31058c0f26f58537716f88d08f3f277bff`、`evaluator_sha256=3074e1af329d4ee1254d6725c37baf602f4403b6b5c2d537112e2a29b6e7604e`。将 starter 单独初始化为同一干净 Git 基线（固定基线内容和提交元数据，两个工作区 checkout 同一身份）。Docker verifier 用已有 Python 环境和不可变 image ID；要求 `/usr/bin/python3`，使用现有 120 秒合同。必要时运行已有校准诊断，不作为每次任务的重复 preflight。
+仓库题从固定提交用 `git archive` 导出。Windows 工作树可能转换换行，不用于冻结；原始字节的 `input_sha256=263f80df7c2a45fb51406dd5f51beb471bc9880b272b232e68cc11d9d02c60b5`、`evaluator_sha256=31cf162864b1502df8a32b1e06c18ffd9e0777c2f92f4e4fa9674347a24ac7da`。将 starter 单独初始化为同一干净 Git 基线（固定基线内容和提交元数据，两个工作区 checkout 同一身份）。Docker verifier 使用 [pilot.json](../../../experiments/codex-lorelum-installation-pilot/pilot.json) 中的不可变镜像 ID；要求 `/usr/bin/python3`，使用现有 120 秒合同。已单独跑通原有校准，不作为每次任务的重复 preflight。
 
 公开题的完整 parquet、单行原始数据及评测产物均留在可信评测侧；部署时固定 parquet 字节摘要、原始题面字节、base commit/tree、harness 及其 host 依赖锁、上游 instance 镜像仓库 digest/本地 image ID。将原始行无改动导出为单元素 JSON 数组（v3.0.17 支持本地 JSON，不接收 parquet 路径；v5.0.1 要求此 revision 没有的 `image`、`eval_script` 等字段，故不采用）。仅在准备侧取出题面和 base tree；初始化仅含 base 内容的 Agent 工作树，不给原仓库对象库、远程、隐藏 refs 或结果仓访问。评测侧继续按真实上游 base commit 接受该树导出的 patch。先用独立的 `gold` 运行证明该固定环境可产出原评分；不把 gold 当作一次 A/B。若上游镜像或评分跑不通，保留失败证据并修复环境，不能换题或用本地重写结果填补。
 
@@ -32,7 +34,7 @@ Autonomous Pack v2 已有公开任务指纹、校准和隔离 verifier；其执�
 - 每次从各自只读基底重新创建运行单元（工作区、HOME、CODEX_HOME、临时目录、Lore Store/后端状态均独立）。白名单化继承环境、PATH、挂载与出站；两组相同任务工具权限、workspace-write、approval=never，禁网页搜索与外部 MCP；准备下载与任务 egress 分开，任务只需预注册模型入口与 B 的同端本地服务，不允许查看上游修复、benchmark checkout、先前会话或归档。授权客户端凭据经受控路径提供，Agent shell 不继承可转储密钥，不挂宿主账号目录或 Docker socket。隔离不是只改 `CODEX_HOME`；每次实际证明挂载、祖先配置、插件/Skill 发现及 PATH/Store 边界。非 treatment 配置以脱敏有效配置和公开输入 hash 核对。
 - 冻结 Codex provider、endpoint 身份、目标实际模型（GPT-6.2 Sol）及 `high`。`gpt-6.2-sol` 仅是待核验的路由 ID 候选；不根据 omp 模型名、旗标、CLI 转述或本机 Codex 配置宣称服务端实际路由。保存 Codex 生效设置和可获得的 provider 请求/响应模型与 effort 证据（不得保存密钥或上传完整请求）；实际路由/档位不可证、不可用或有自动回退时不得算有效对照，不能改用其他模型或档位。相同每次任务墙钟预算 20 分钟，从用户题面提交到进程及子进程停止；准备和独立验收各自计时。无 Codex 可审计的硬 token/金额控制不承诺该上限，拟用墙钟作为本 pilot 执行预算。
 - 先走原生 `codex exec --json` 候选路径：安装设置正常加载且通过官方方式信任 Hook；不加 `--ignore-user-config`、不绕过 Hook 信任、不用 `--ephemeral` 丢失可用证据。若同一版本非交互下不能证明真实 `SessionStart` Catalog 注入和 Skill 可用，**两组均**改用官方 Codex TUI（`codex --no-alt-screen`），采集会话/受控终端证据，不增加任务交互；不混用模式。模式用独立安装验证确定，不用已出分结果选择。两条路径都不能证明则停止并记录，不替用户手动跑 Hook 或伪造 Catalog。
-- 已核验：本机 Windows `codex-cli 0.131.0` 支持 `exec --json` 和插件命令；隔离的 `CODEX_HOME` 下 `hooks`、`plugin_hooks`、`plugins` 均为 stable/true。产品源码的 `SessionStart(startup)` 真实调用 `lore hook codex`，并可在错误时仅返回 `continue`，所以仅看 flag、Hook exit 0 或插件列表不够。尚未在选定 Linux 运行单元见到 B 的实际 Catalog/Skill 或 provider 模型证据。当前 Docker Linux daemon 查询失败，两种 verifier 均未实跑。
+- 已核验：Linux `codex-cli 0.131.0` 与 Lore CLI 发行归档哈希，官方 plugin 安装/启用和 Pack 安装提交；供应商 Responses 单独探针回报 `gpt-6.2-sol` 与 `high`，不是 Codex 会话结果。产品源码 `SessionStart(startup)` 调用 `lore hook codex`，故障时可只返回 `continue`；仍需在隔离任务路径里取得 Catalog/Skill 证据。Docker Linux daemon 已恢复并执行仓库题校准，上游原题 verifier 尚未执行。
 
 ### 3. 实施命令与产物
 

@@ -1,6 +1,6 @@
 # Tasks
 
-关联 [#248](https://github.com/lorelum/lorelum-benchmark/issues/248)，本变更交付首个两题 pilot，不关闭整个安装价值评估。以下任务均未执行；通过 strict validation、建立仅含设计的初始 PR 后，须再完成 Plan 确认与适用的泄露/生命周期检查，再进行实施及模型运行。
+关联 [#248](https://github.com/lorelum/lorelum-benchmark/issues/248)，本变更交付首个两题 pilot，不关闭整个安装价值评估。初始 [Draft PR #249](https://github.com/lorelum/lorelum-benchmark/pull/249) 和 strict validation 已完成，需求方已确认 design 所列实施 Plan。模型运行前仍要完成适用的隔离与生命周期检查。
 
 ## 1. 先用真实 Codex 对现有题完成一对 A/B
 
