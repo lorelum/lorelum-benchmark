@@ -34,6 +34,14 @@ Docker 复现时，使用不含 Lorelum 的公共底图（试验使用 Debian Bo
 
 认证留在可信网关：可使用[同版 Codex 官方 Responses API proxy](https://github.com/openai/codex/tree/rust-v0.131.0/codex-rs/responses-api-proxy)，由宿主通过 stdin 供给凭据，`--upstream-url` 指向固定 HTTPS provider。其只在 loopback 监听，可在网关容器内转发该监听口到 Agent 内部网络 IP；不发布端口、不得监听另一张出站网卡。Agent 容器只连接内部网络，且工具层仍禁网络。Codex 运行单元只得到无凭据的受限模型入口和同样的 `wire_api="responses"` 设置；上游 URL/凭据不进入 Agent 或 Git。请求响应证据只写可信网关一侧；公开记录只引用必要元数据。
 
+### 检索链路诊断
+
+首轮 CSV 使用的 Bookworm 镜像有三处环境问题。`bash -lc` 通过 `/etc/profile` 重设 `PATH`，覆盖了容器入口传入的 Lore CLI 路径。Lorelum `0.1.0-alpha.8` 在 Linux 用 `ps` 核对后端进程身份，精简镜像缺少 `procps` 时返回 `backend.state-invalid`。修复这两处后，`ldd` 仍确认官方 `lore-model` 需要原镜像缺少的 `GLIBC_2.38` 和 `GLIBCXX_3.4.32`。
+
+诊断使用同版官方 CLI、插件和 Pack，在 Debian Trixie 加 `procps`，通过 `/etc/profile.d` 给登录 shell 配置 CLI 路径，并让 Codex `workspace-write` 可写本组 Lore 数据目录。Codex 禁用网络时连本机 TCP socket 都拒绝，产品默认后端需要 `127.0.0.1`。在 Docker `--network none` 下给 Codex 沙箱允许网络，两次独立 shell 工具调用验证了默认 `query` 和 `get`。外层准备进程启动的后端 PID 在内层 PID namespace 不可见，会导致 `backend.port-conflict`，因此预热后需先用 `lore backend stop --if-idle`，由实际工具调用在其 namespace 中启动后端。
+
+另用真实 `codex exec --json` 做安装诊断。模型在独立工具调用中正常查询、读取正文，随后 `gpt-6.2-sol` / `high` 的 Responses 请求含有 `get` 返回的正文。这次诊断使用专用 Docker 内网里的受限模型代理。下一次任务配对还需确认工具侧网络边界可用，并给 A、B 采用同样的运行环境设置。
+
 ```sh
 # 仅 B；先验证 pilot.json 中 Lore CLI release 归档摘要并正常安装 CLI。
 lore --version
