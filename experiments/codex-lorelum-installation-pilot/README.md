@@ -30,9 +30,9 @@ BASE=$(git -C "$OUT/baseline" rev-parse HEAD)
 
 在干净、独立的 Linux amd64 运行单元分别交付 `$OUT/task.md` 和 `$OUT/baseline` 的副本；验证两组基线提交与题面摘要相同。固定两组共用的 Codex 归档哈希，并记录解包后二进制摘要。A 的 `PATH` 无 `lore`，插件/Skill/Store/Catalog 无继承；B 只增加下列官方安装。B 的准备可访问官方分发源，任务运行只允许模型入口和本地服务。
 
-Docker 复现时，使用不含 Lorelum 的公共底图（试验使用 Debian Bookworm slim 加 Python、Git、bubblewrap、CA 证书，保存实际镜像 ID）。每次启动新容器：只读根、独立 PID 与网络、非 root、无 capabilities、无宿主进程或 Docker socket，仅挂载本组运行目录；`CODEX_HOME` 放在 `TMPDIR` 之外，否则 `0.131.0` 会拒绝建立 `codex-linux-sandbox` helper。若 Docker 默认 seccomp 禁止用户 namespace，该配置不能直接用于 Codex Linux workspace-write；运行时仍需验证 bubblewrap 生效并拒绝工具对模型代理的连接，不用 `danger-full-access` 代替。保留相同设定给两组，记录证据。
+两道有效配对使用 `pilot.json` 锁定的 Debian Trixie 镜像，包含 Python、Git、bubblewrap、CA 证书和 procps。每组运行在各自新建的非 root 容器内，使用只读根、独立 PID 和网络、无 capabilities，仅挂载本组运行目录。`CODEX_HOME` 放在 `TMPDIR` 之外，使 Codex 能建立 `codex-linux-sandbox` helper。两组启用相同的 `workspace-write`，允许写入本组 home。
 
-认证留在可信网关：可使用[同版 Codex 官方 Responses API proxy](https://github.com/openai/codex/tree/rust-v0.131.0/codex-rs/responses-api-proxy)，由宿主通过 stdin 供给凭据，`--upstream-url` 指向固定 HTTPS provider。其只在 loopback 监听，可在网关容器内转发该监听口到 Agent 内部网络 IP；不发布端口、不得监听另一张出站网卡。Agent 容器只连接内部网络，且工具层仍禁网络。Codex 运行单元只得到无凭据的受限模型入口和同样的 `wire_api="responses"` 设置；上游 URL/凭据不进入 Agent 或 Git。请求响应证据只写可信网关一侧；公开记录只引用必要元数据。
+认证留在可信网关。使用[同版 Codex 官方 Responses API proxy](https://github.com/openai/codex/tree/rust-v0.131.0/codex-rs/responses-api-proxy)，由宿主通过 stdin 供给凭据，`--upstream-url` 指向固定 HTTPS provider。代理监听 loopback，网关仅在专用 Docker 内网地址转发，且未发布宿主端口。工具在该内网可访问无凭据的模型入口和容器本机 Lorelum 后端，通用出站由外层 Docker 内网限制。请求响应证据只写可信网关一侧。
 
 ### 检索链路诊断
 
@@ -40,7 +40,7 @@ Docker 复现时，使用不含 Lorelum 的公共底图（试验使用 Debian Bo
 
 诊断使用同版官方 CLI、插件和 Pack，在 Debian Trixie 加 `procps`，通过 `/etc/profile.d` 给登录 shell 配置 CLI 路径，并让 Codex `workspace-write` 可写本组 Lore 数据目录。Codex 禁用网络时连本机 TCP socket 都拒绝，产品默认后端需要 `127.0.0.1`。在 Docker `--network none` 下给 Codex 沙箱允许网络，两次独立 shell 工具调用验证了默认 `query` 和 `get`。外层准备进程启动的后端 PID 在内层 PID namespace 不可见，会导致 `backend.port-conflict`，因此预热后需先用 `lore backend stop --if-idle`，由实际工具调用在其 namespace 中启动后端。
 
-另用真实 `codex exec --json` 做安装诊断。模型在独立工具调用中正常查询、读取正文，随后 `gpt-6.2-sol` / `high` 的 Responses 请求含有 `get` 返回的正文。这次诊断使用专用 Docker 内网里的受限模型代理。下一次任务配对还需确认工具侧网络边界可用，并给 A、B 采用同样的运行环境设置。
+真实 `codex exec --json` 安装诊断中，模型通过独立工具调用完成查询和正文读取，随后 `gpt-6.2-sol` / `high` 的 Responses 请求包含 `get` 返回的正文。修复后的任务配对使用相同的容器和 Codex 网络设置。
 
 ```sh
 # 仅 B；先验证 pilot.json 中 Lore CLI release 归档摘要并正常安装 CLI。
@@ -58,6 +58,8 @@ timeout --kill-after=15s 1200s codex exec --json --sandbox workspace-write \
   -C "$WORKSPACE" --model gpt-6.2-sol \
   -c "model_provider=\"$PROVIDER_ID\"" -c 'model_reasoning_effort="high"' \
   -c 'model_supports_reasoning_summaries=true' -c 'model_reasoning_summary="none"' \
+  -c 'sandbox_workspace_write.network_access=true' \
+  -c "sandbox_workspace_write.writable_roots=[\"$ARM_HOME\"]" \
   -c 'approval_policy="never"' - < "$TASK_PROMPT" > "$TRACE" 2> "$STDERR"
 ```
 
@@ -74,7 +76,7 @@ bun --no-env-file src/benchmark/autonomous-pack/codex-pilot/verify-csv.ts \
 
 ## 再接 SWE-bench Lite 原题
 
-可信评测端验证 `pilot.json` 指定的 parquet 摘要，按 `instance_id` 选出唯一原始行，无改动导出成单元素 JSON 数组 `$FROZEN_INSTANCE_JSON`；题面单独导出为 UTF-8 字节并验摘要。准备侧从 Requests 原仓的固定 base commit 导出原树，不给 Agent 原远程、后续 Git 对象、hints、patch 或打分材料。冻结上游源码、host Python 依赖实际版本和 Linux amd64 实例镜像；从已验证 digest 将镜像标记为上游默认 `:latest`（仅专用评测 daemon），验证仍指向同一个不可变 image ID。
+可信评测端核对 parquet 摘要，将唯一原始行导出到 `$FROZEN_INSTANCE_JSON`。分别验证 UTF-8 题面摘要和 Flask 固定提交的原始树。Agent 只接收题面和原始树。评测端冻结上游 Python 依赖与 Linux amd64 实例镜像，将固定镜像标记为 harness 解析的 `:latest` 并核对实际 image ID。
 
 ```sh
 git clone --branch v3.0.17 --depth 1 https://github.com/SWE-bench/SWE-bench.git "$HARNESS"
@@ -85,7 +87,7 @@ uv pip freeze --python "$EVAL_VENV/bin/python" > "$DEPENDENCY_LOCK"
 # 先令 PREDICTIONS=gold，在单独 run ID 下证明上游镜像能执行并评分。
 # 实际尝试使用单行 JSONL，字段为 instance_id、model_name_or_path、model_patch。
 "$EVAL_VENV/bin/python" -m swebench.harness.run_evaluation \
-  --dataset_name "$FROZEN_INSTANCE_JSON" --split test --instance_ids psf__requests-3362 \
+  --dataset_name "$FROZEN_INSTANCE_JSON" --split test --instance_ids pallets__flask-4045 \
   --predictions_path "$PREDICTIONS" --run_id "$ATTEMPT_ID" --max_workers 1 --timeout 1800
 ```
 

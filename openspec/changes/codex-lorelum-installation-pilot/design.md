@@ -17,13 +17,13 @@ Autonomous Pack v2 已有公开任务指纹、校准和隔离 verifier；其执�
 | 轨道 | 固定来源 | Agent 输入 | 独立验收 |
 | --- | --- | --- | --- |
 | 本仓先跑 | `incubator/autonomous-pack/csv-import-v3`；本仓 `b1d78ac5c73aef00017cf1b891b89329c642c42c` | 原 `public/task.md` 与 `public/starter/`；不改题名或加 Lore 提示。逻辑记录、校验顺序、无效行不能占用 ID、请求间隔离是选择该题的理由，不另喂给 Agent。 | 现有 `coding-verifier/v1`，Python driver 和 candidate 分别挂载、无网络，通过既有 broker 完整判定语义结果。 |
-| 公开第二题 | [SWE-bench Lite test](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite/tree/6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2)，`psf__requests-3362`；[原始仓库提交](https://github.com/psf/requests/commit/36453b95b13079296776d11b09cab2567ea3e703) 与 `environment_setup_commit` 均为 `36453b95b13079296776d11b09cab2567ea3e703`，数据行 `version=2.10` | 固定 parquet 的原始 `problem_statement`（UTF-8 SHA-256 `c892f19e423f708b6b873b60423fee993d206cb4813a408e3031c8ea494e51d6`）和 base tree；不附 hints、上游修复、测试 patch 或完整数据行。题意是 `iter_content(decode_unicode=True)` 与文本行为的编码边界。 | [SWE-bench evaluator v3.0.17](https://github.com/SWE-bench/SWE-bench/tree/3f01bd622c0a22c00406139f69a234ef08225f22) 原 harness、Linux amd64 原 instance 环境、原 `FAIL_TO_PASS`/`PASS_TO_PASS` 和原 `resolved` 判定。不替写测试或评分。 |
+| 公开第二题 | [SWE-bench Lite test](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite/tree/6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2) 的 `pallets__flask-4045` | 原 `problem_statement` 和 Flask 2.0 的固定 base tree，身份见 `pilot.json`。 | SWE-bench v3.0.17 原 harness、Linux amd64 原实例镜像及原 `FAIL_TO_PASS`、`PASS_TO_PASS` 和 `resolved`。 |
 
 仓库题从固定提交用 `git archive` 导出。Windows 工作树可能转换换行，不用于冻结；原始字节的 `input_sha256=263f80df7c2a45fb51406dd5f51beb471bc9880b272b232e68cc11d9d02c60b5`、`evaluator_sha256=31cf162864b1502df8a32b1e06c18ffd9e0777c2f92f4e4fa9674347a24ac7da`。将 starter 单独初始化为同一干净 Git 基线（固定基线内容和提交元数据，两个工作区 checkout 同一身份）。Docker verifier 使用 [pilot.json](../../../experiments/codex-lorelum-installation-pilot/pilot.json) 中的不可变镜像 ID；要求 `/usr/bin/python3`，使用现有 120 秒合同。已单独跑通原有校准，不作为每次任务的重复 preflight。
 
-公开题的完整 parquet、单行原始数据及评测产物均留在可信评测侧；部署时固定 parquet 字节摘要、原始题面字节、base commit/tree、harness 及其 host 依赖锁、上游 instance 镜像仓库 digest/本地 image ID。将原始行无改动导出为单元素 JSON 数组（v3.0.17 支持本地 JSON，不接收 parquet 路径；v5.0.1 要求此 revision 没有的 `image`、`eval_script` 等字段，故不采用）。仅在准备侧取出题面和 base tree；初始化仅含 base 内容的 Agent 工作树，不给原仓库对象库、远程、隐藏 refs 或结果仓访问。评测侧继续按真实上游 base commit 接受该树导出的 patch。先用独立的 `gold` 运行证明该固定环境可产出原评分；不把 gold 当作一次 A/B。若上游镜像或评分跑不通，保留失败证据并修复环境，不能换题或用本地重写结果填补。
+评测侧从固定 parquet 无损导出一行数据为 JSON 数组，保存题面字节、base commit/tree、harness 依赖锁及镜像身份。v3.0.17 使用本地 JSON。Agent 单独接收题面和原始工作树，原 Git 对象库和完整数据行均留在评测侧。先用上游 `gold` 验证，再对实际候选使用相同 grader。
 
-已核对该 [parquet 文件](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite/resolve/6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2/data/test-00000-of-00001.parquet) 的 SHA-256 `7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4`。上游 Requests 2.10 定义为 Python 3.9 / pytest；registry 已返回 `swebench/sweb.eval.x86_64.psf_1776_requests-3362` 的 Linux amd64 manifest `sha256:d1c8c15eeb5e12b7eb3815307d1131d68c72d53419fa2f8b89bc46bc0009a61b`。备机按 digest 拉取后在专用 daemon 内将该镜像标记为 harness 解析的 `:latest` 并核对该标签 ID 与拉取 ID 一致；不让运行期解析远端浮动 tag。registry 可访问只证明镜像可定位，未证明容器能执行或 `gold` 能评过。
+Flask 原镜像中的上游参考补丁得到 `resolved=true`。先前 `psf__requests-3362` 的参考补丁在固定环境中得到 `resolved=false`，诊断产物保留。需求方在任一公开题的模型尝试前确认更换题目。见 [#248](https://github.com/lorelum/lorelum-benchmark/issues/248#issuecomment-7452406311)。
 
 ### 2. 真实 Codex 安装对照
 
@@ -52,7 +52,7 @@ timeout --kill-after=15s 1200s codex exec --json -C "$WORKSPACE" \
 # 上游独立评测侧，先以独立 run_id 将 PREDICTIONS 设置为 gold 验证环境；
 # 后续每次使用预测 JSONL（instance_id、model_name_or_path、model_patch）：
 python -m swebench.harness.run_evaluation --dataset_name "$FROZEN_INSTANCE_JSON" \
-  --split test --instance_ids psf__requests-3362 --predictions_path "$PREDICTIONS" \
+  --split test --instance_ids pallets__flask-4045 --predictions_path "$PREDICTIONS" \
   --run_id "$ATTEMPT_ID" --max_workers 1 --timeout 1800
 ```
 
