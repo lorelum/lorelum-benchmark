@@ -1,0 +1,52 @@
+{
+  "id": "codex-lorelum-installation-pilot-v1",
+  "codex": {
+    "version": "0.131.0",
+    "linux_amd64_sha256": "f5b26732b76c9543742f7937a7c88f879e00c0a73b673008043a5cee63e8361d",
+    "binary_sha256": "e1c9f8d1c86082fdf9586a93f6c3b21f258afede6df0c095e7a36892c3139736",
+    "agent_image_id": "sha256:b4ea453f044620b910143c48bb057ef07de0920003d07a1ddb3da54b98b1b463",
+    "requested_model": "gpt-6.2-sol",
+    "reasoning_effort": "high",
+    "model_supports_reasoning_summaries": true,
+    "model_reasoning_summary": "none",
+    "timeout_seconds": 1200
+  },
+  "installed": {
+    "plugin": "lorelum@lorelum-plugins",
+    "release": "v0.1.0-alpha.8",
+    "commit": "e70de63951e742c5f8a7dd960b9760f9c37eba83",
+    "linux_amd64_sha256": "d3e208588cabc2722c45f6158e8006a7bd67c3fd7d798b4434053651c4ba419e",
+    "pack": "agentic-coding@0.9.1",
+    "pack_commit": "f3b0a27199b237a5c4e6102c461d1299d65c383e",
+    "binary_sha256": "ffd9c9c5ad36b9bc213a3b5093ebfbb987f139af93cf61d7323c82ee11d893c4",
+    "artifact_digest": "3dbc5ebb7a807724ef218b9c314c5ba81c83dee8f68fa597bbc365ce56b5edd1",
+    "pack_tree_sha256": "e7f0f29136f82537d1b4c8e76ce8d72bcc6f30aae051716834887b1c60f2bfc4",
+    "plugin_tree_sha256": "a90d9913acd97f0d3cd1c47c1784bc1c4d706a5475db66f004223f85d607360f",
+    "retrieval": "product-default-local"
+  },
+  "repository_task": {
+    "id": "csv-import-v3",
+    "root": "incubator/autonomous-pack/csv-import-v3",
+    "source_commit": "b1d78ac5c73aef00017cf1b891b89329c642c42c",
+    "input_sha256": "263f80df7c2a45fb51406dd5f51beb471bc9880b272b232e68cc11d9d02c60b5",
+    "verifier_sha256": "31cf162864b1502df8a32b1e06c18ffd9e0777c2f92f4e4fa9674347a24ac7da",
+    "verifier_image_id": "sha256:413b8a4f76862af9589cb857b88f3246ff2f3a3b65428b5f44884dd9309b1cd1"
+  },
+  "upstream_task": {
+    "id": "pallets__flask-4045",
+    "dataset": "princeton-nlp/SWE-bench_Lite",
+    "dataset_commit": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+    "split": "test",
+    "parquet_sha256": "7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4",
+    "prompt_sha256": "8a196755a30b6e9575830574d9ea5b392bbe7685ffd7fb91acba6d604f198fb0",
+    "instance_json_sha256": "9f4d8c10e6a243b05295db03d188013f1559f789c7cda0bb2795ea7b4da7d6d7",
+    "base_commit": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+    "base_tree": "a6c31469635e2e4ae19fb8ee8d8e6487a8dbe85b",
+    "environment_setup_commit": "4346498c85848c53843b810537b83a8f6124c9d3",
+    "repository_version": "2.0",
+    "evaluator_commit": "3f01bd622c0a22c00406139f69a234ef08225f22",
+    "image": "swebench/sweb.eval.x86_64.pallets_1776_flask-4045@sha256:431573fcf066022cec6e296bdb1105b5135283a3ebdf13b9ad1bd1859580a7c0",
+    "image_id": "sha256:459abea2907f6db45f2a50cea2929e3e0867665eab9b9c6feb80fa737b2f0426"
+  },
+  "ordered_slots": ["csv-import-v3/A", "csv-import-v3/B", "pallets__flask-4045/B", "pallets__flask-4045/A"]
+}
