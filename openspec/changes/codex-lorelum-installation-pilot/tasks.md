@@ -4,9 +4,9 @@
 
 ## 1. 先用真实 Codex 对现有题完成一对 A/B
 
-- [ ] 1.1 在 `csv-import-v3` 上完成真实 Codex 安装 A/B，并分别用现有 v2 verifier 独立评分。两组固定同一基线、题面、实际 GPT-6.2 Sol `high`、运行权限和 20 分钟时限；A 无残留，B 通过真实官方安装和启动交付。只增加首对必需的 pilot 运行步骤和薄 evaluator 入口，不泛化 runner。
+- [x] 1.1 在 `csv-import-v3` 上完成真实 Codex 安装 A/B，并分别用现有 v2 verifier 独立评分。两组固定同一基线、题面、实际 GPT-6.2 Sol `high`、运行权限和 20 分钟时限；A 无残留，B 通过真实官方安装和启动交付。只增加首对必需的 pilot 运行步骤和薄 evaluator 入口，不泛化 runner。
 
-  当前：两个原始模型 attempt 及独立评分已保留，但安装对照链路未验收。B 收到了 Catalog/Skill 并实际尝试检索；首次 `query` 因登录 shell 找不到 `lore` 失败，第二次使用绝对路径返回 `backend.state-invalid`，未读到 Practice。不能按「没有检索」记账，也不能用两次评分或耗时判断安装价值。先在与 B 相同的隔离 Codex 路径中修复并验证原生 `query/get`；不得绕过 Hook 或用诊断替换原始 attempt。若再做配对，另编号并保留本次。
+  首轮保留为运行环境故障。修复后另编号执行 A/B；固定同一 Debian Trixie 镜像，两组均完成独立验收。安装组自主查询并读取 Practice，模型请求中核验到工具返回的正文。逐次结果和产物留在受控存储。
 
 ## 2. 接入上游原题，再完成一对 A/B
 
