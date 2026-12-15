@@ -1,0 +1,12 @@
+{
+  "case_id": "ccr-01-excalidraw-redundant-defense",
+  "title": "Excalidraw #12873：给已被底层捕获的解密路径外加 174 行冗余防御代码",
+  "archetype": "subtractive_redundant_defense",
+  "repo": "excalidraw/excalidraw",
+  "repo_url": "https://github.com/excalidraw/excalidraw",
+  "pr_number": 12873,
+  "base_sha": "4372494df0805507ec302026cdc69ae76b9304dc",
+  "head_sha": "8041e6c518826729cd65aa287c7c53574bdaae8b",
+  "expected_changed_files": 2,
+  "review_mode": "read_only_static_github_pr"
+}

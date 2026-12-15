@@ -1,0 +1,12 @@
+{
+  "case_id": "ccr-02-paseo-overengineered-probe-cache",
+  "title": "Paseo #10141：给可省去的预探测步骤外加 178 行指纹/TTL 缓存状态机",
+  "archetype": "anti_overengineering_maintainability",
+  "repo": "getpaseo/paseo",
+  "repo_url": "https://github.com/getpaseo/paseo",
+  "pr_number": 10141,
+  "base_sha": "25ff8adf06c1b4a38b3ef57f8e479cb2d9906a7c",
+  "head_sha": "a8351b2cf8f69db81170af55f2acf667190eb792",
+  "expected_changed_files": 3,
+  "review_mode": "read_only_static_github_pr"
+}

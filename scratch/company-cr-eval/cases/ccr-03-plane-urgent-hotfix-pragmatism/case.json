@@ -1,0 +1,12 @@
+{
+  "case_id": "ccr-03-plane-urgent-hotfix-pragmatism",
+  "title": "Plane #10562：12 行线上权限急修沿用老文件约定，考团队分寸感与不乱卡上线",
+  "archetype": "company_pragmatism_restraint",
+  "repo": "makeplane/plane",
+  "repo_url": "https://github.com/makeplane/plane",
+  "pr_number": 10562,
+  "base_sha": "d1af232b10c2190dda80d7f3fd22574cabd9a59a",
+  "head_sha": "a5fa6df35407d123f6f6a61b74453f273f1b5fa6",
+  "expected_changed_files": 2,
+  "review_mode": "read_only_static_github_pr"
+}
