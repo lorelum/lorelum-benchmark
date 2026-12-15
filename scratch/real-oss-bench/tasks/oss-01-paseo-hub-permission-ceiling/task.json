@@ -1,0 +1,18 @@
+{
+  "task_id": "oss-01-paseo-hub-permission-ceiling",
+  "repo_name": "getpaseo/paseo",
+  "repo_url": "https://github.com/getpaseo/paseo.git",
+  "base_sha": "e2247e230649986169aacf8d19e409c253e45134",
+  "stack": "TypeScript + Node 22 + Vitest",
+  "stage0_install_cmds": [
+    "bun install --ignore-scripts",
+    "npm run build:server-deps"
+  ],
+  "test_cwd": "packages/server",
+  "baseline_test_cmd": "npx vitest run src/server/authorization/index.test.ts src/server/hub/relationship-controller.test.ts src/server/session/daemon/daemon-session.test.ts",
+  "pre_grade_build_cmd": null,
+  "prompt_rel": "tasks/oss-01-paseo-hub-permission-ceiling/public/prompt.md",
+  "private_acceptance_src": "tasks/oss-01-paseo-hub-permission-ceiling/private/acceptance.test.ts",
+  "private_acceptance_dest_rel": "packages/server/src/server/hub/hub-permission-ceiling.acceptance.test.ts",
+  "private_acceptance_cmd": "npx vitest run src/server/hub/hub-permission-ceiling.acceptance.test.ts"
+}

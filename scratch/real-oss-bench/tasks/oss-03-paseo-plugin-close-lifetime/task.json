@@ -1,0 +1,18 @@
+{
+  "task_id": "oss-03-paseo-plugin-close-lifetime",
+  "repo_name": "getpaseo/paseo",
+  "repo_url": "https://github.com/getpaseo/paseo.git",
+  "base_sha": "8ee6499bbcf737962830fc8e4600608c8d6fa070",
+  "stack": "TypeScript + Node 22 + Vitest",
+  "stage0_install_cmds": [
+    "bun install --ignore-scripts",
+    "npm run build:server-deps"
+  ],
+  "test_cwd": "packages/server",
+  "baseline_test_cmd": "npx vitest run src/server/agent/plugin-provider.test.ts src/server/plugins/closed-provider-session.e2e.test.ts",
+  "pre_grade_build_cmd": "npm run build:plugin",
+  "prompt_rel": "tasks/oss-03-paseo-plugin-close-lifetime/public/prompt.md",
+  "private_acceptance_src": "tasks/oss-03-paseo-plugin-close-lifetime/private/acceptance.test.ts",
+  "private_acceptance_dest_rel": "packages/server/src/server/plugins/plugin-close-lifetime.acceptance.test.ts",
+  "private_acceptance_cmd": "npx vitest run src/server/plugins/plugin-close-lifetime.acceptance.test.ts"
+}
