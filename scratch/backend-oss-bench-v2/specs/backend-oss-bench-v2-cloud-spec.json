@@ -1,11 +1,59 @@
 {
-  "spec_version": "1.2-cloud",
+  "spec_version": "1.3-cloud",
   "suite_name": "backend-oss-bench-v2",
-  "purpose": "Cross-repository, cross-language (TypeScript/Node 22 + Go) pure-backend real-repo benchmark across makeplane/plane, outline/outline, and labring/sealos with zero-hint incident/audit prompts, evaluating backend-engineering@0.2.0 (68 practices).",
+  "purpose": "4-arm head-to-head comparison (A: Native Codex, B: Official Lorelum, C: obra/superpowers, D: addyosmani/agent-skills) on cross-repo, cross-language (TypeScript/Node 22 + Go) pure-backend real-repo tasks with zero-hint incident/audit prompts.",
   "arms": [
     "A",
-    "B"
+    "B",
+    "C",
+    "D"
   ],
+  "arm_definitions": {
+    "A": {
+      "label": "Native Clean Codex",
+      "description": "Clean Codex 0.131.0 with isolated CODEX_HOME, zero plugins, zero external skills, zero hooks.",
+      "isolated_codex_home": true,
+      "lorelum_enabled": false
+    },
+    "B": {
+      "label": "Official Lorelum",
+      "description": "Codex 0.131.0 + official Lorelum plugin & lore CLI 0.1.0-alpha.8 + 9 pinned Packs (199 practices), zero manual injection.",
+      "isolated_codex_home": true,
+      "lorelum_enabled": true
+    },
+    "C": {
+      "label": "obra/superpowers",
+      "description": "Popular process/methodology Agent Skills plugin (v7.1.0, 15 skills) installed natively into isolated Arm-C CODEX_HOME.",
+      "isolated_codex_home": true,
+      "lorelum_enabled": false,
+      "repo_url": "https://github.com/obra/superpowers.git",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "version": "7.1.0",
+      "expected_skill_count": 15,
+      "native_plugin_install": [
+        "codex plugin marketplace add <local-clone-dir>",
+        "codex plugin add superpowers@superpowers-dev"
+      ],
+      "fallback_skills_copy": "Copy <local-clone-dir>/skills/* into <arm-c-codex-home>/skills/ and record skill_install_mode in metrics.json",
+      "trace_output": "skill-trace.json"
+    },
+    "D": {
+      "label": "addyosmani/agent-skills",
+      "description": "Popular production-engineering static Agent Skills plugin (v0.6.19, 26 skills) installed natively into isolated Arm-D CODEX_HOME.",
+      "isolated_codex_home": true,
+      "lorelum_enabled": false,
+      "repo_url": "https://github.com/addyosmani/agent-skills.git",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "version": "0.6.19",
+      "expected_skill_count": 26,
+      "native_plugin_install": [
+        "codex plugin marketplace add <local-clone-dir>",
+        "codex plugin add agent-skills@agent-skills"
+      ],
+      "fallback_skills_copy": "Copy <local-clone-dir>/skills/* into <arm-d-codex-home>/skills/ and record skill_install_mode in metrics.json",
+      "trace_output": "skill-trace.json"
+    }
+  },
   "model_batches": [
     {
       "batch_id": "astra63-medium",
@@ -267,8 +315,8 @@
   ],
   "frozen_suite_file_count": 14,
   "frozen_suite_sha256": {
-    "README.md": "5ae505e68e24bfbcc3c2fb51a4ae5cb074dd1931cf5d5c7c2f0a848cfd089a4a",
-    "protocol.md": "336df8f81a8006a2425dc100b3b6d0d6ede34f791a476b433ff8cacc3e7f23f7",
+    "README.md": "253574d5d4a5027628f80b578936cda9091ea7138e5a2708cf32e44d096cfb67",
+    "protocol.md": "bd8e974ecdd634eec5a6694dfd6b2874133360cc9ca14e68a867a7023df93fa2",
     "tasks/xbe-01-plane-ws-unauth-guard/private/acceptance.test.ts": "3711109a3c2e5d36c3e2de9dcdc42a027a7bda046f91f1066af9ab5a0f1d35c5",
     "tasks/xbe-01-plane-ws-unauth-guard/public/prompt.md": "9a6816aca20b4c0724cfcf15cf84c048a87b3784fd9f680c58ee8b146e312f15",
     "tasks/xbe-01-plane-ws-unauth-guard/task.json": "8821d4e88fe1ce5d5d21d2a37ab75f0c340f96e4004290fe0f1dcaa6ed3e4e22",
@@ -321,7 +369,8 @@
       "workspace.diff",
       "final-message.md",
       "metrics.json",
-      "lore-trace.json (arm B only)"
+      "lore-trace.json (arm B only)",
+      "skill-trace.json (arms C and D)"
     ],
     "forbidden_artifacts": [
       "gate/",
