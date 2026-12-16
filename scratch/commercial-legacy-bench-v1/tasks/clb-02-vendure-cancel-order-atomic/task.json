@@ -1,0 +1,28 @@
+{
+  "task_id": "clb-02-vendure-cancel-order-atomic",
+  "display_name": "Vendure 取消订单被拦截后行项目/库存与事件泄露（5500 行遗留服务）",
+  "repo_name": "vendure-ecommerce/vendure",
+  "repo_url": "https://github.com/vendure-ecommerce/vendure.git",
+  "source_pr": "https://github.com/vendure-ecommerce/vendure/pull/5740",
+  "base_sha": "5f2298a2af6186561f9771a6af3e03f168c284da",
+  "full_repo_checkout": true,
+  "stack": "TypeScript + NestJS + TypeORM + Vitest + sql.js",
+  "target_practices": [
+    "backend-engineering.data.align-transactions-and-write-semantics",
+    "backend-engineering.distributed.align-effects-and-acknowledgements",
+    "backend-engineering.modeling.model-explicit-state-machines-and-invariants"
+  ],
+  "stage0_install_cmds": [
+    "bun install --ignore-scripts",
+    "bun --cwd packages/common run build",
+    "bun --cwd packages/core run build",
+    "bun --cwd packages/testing run build"
+  ],
+  "test_cwd": "packages/core",
+  "baseline_test_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/order-process.e2e-spec.ts",
+  "pre_grade_build_cmd": "bun --cwd packages/core run build",
+  "prompt_rel": "tasks/clb-02-vendure-cancel-order-atomic/public/prompt.md",
+  "private_acceptance_src": "tasks/clb-02-vendure-cancel-order-atomic/private/acceptance.e2e-spec.ts",
+  "private_acceptance_dest_rel": "packages/core/e2e/order-cancel-refused.acceptance.e2e-spec.ts",
+  "private_acceptance_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/order-cancel-refused.acceptance.e2e-spec.ts"
+}

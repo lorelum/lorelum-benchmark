@@ -1,0 +1,27 @@
+{
+  "task_id": "clb-01-vendure-session-tx-cache",
+  "display_name": "Vendure 支付失败重试丢失活跃订单（事务回滚与 Session 缓存撕裂）",
+  "repo_name": "vendure-ecommerce/vendure",
+  "repo_url": "https://github.com/vendure-ecommerce/vendure.git",
+  "source_pr": "https://github.com/vendure-ecommerce/vendure/pull/5855",
+  "base_sha": "c71a40b045c2b9b49d38410db9f476e58e50add1",
+  "full_repo_checkout": true,
+  "stack": "TypeScript + NestJS + TypeORM + Vitest + sql.js",
+  "target_practices": [
+    "backend-engineering.data.design-safe-caches-and-invalidation",
+    "backend-engineering.data.align-transactions-and-write-semantics"
+  ],
+  "stage0_install_cmds": [
+    "bun install --ignore-scripts",
+    "bun --cwd packages/common run build",
+    "bun --cwd packages/core run build",
+    "bun --cwd packages/testing run build"
+  ],
+  "test_cwd": "packages/core",
+  "baseline_test_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/session-management.e2e-spec.ts",
+  "pre_grade_build_cmd": "bun --cwd packages/core run build",
+  "prompt_rel": "tasks/clb-01-vendure-session-tx-cache/public/prompt.md",
+  "private_acceptance_src": "tasks/clb-01-vendure-session-tx-cache/private/acceptance.e2e-spec.ts",
+  "private_acceptance_dest_rel": "packages/core/e2e/session-active-order-tx.acceptance.e2e-spec.ts",
+  "private_acceptance_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/session-active-order-tx.acceptance.e2e-spec.ts"
+}
