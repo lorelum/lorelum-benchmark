@@ -1,0 +1,335 @@
+{
+  "spec_version": "1.2-cloud",
+  "suite_name": "backend-oss-bench-v1",
+  "purpose": "Pure-backend real-repository engineering benchmark with zero-hint incident/audit prompts, evaluating backend-engineering@0.2.0 (68 practices) across transport-scoped credential admission, path/symlink containment, SQLite storage concurrency & rollback hardening, and subprocess lifecycle leaks.",
+  "arms": [
+    "A",
+    "B"
+  ],
+  "model_batches": [
+    {
+      "batch_id": "astra63-medium",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "medium",
+      "recommended_order": 1,
+      "output_root_pattern": "scratch/backend-oss-bench/runs/astra63-medium.<UTC_TIMESTAMP>/"
+    },
+    {
+      "batch_id": "sol62-high",
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "high",
+      "recommended_order": 2,
+      "optional": true,
+      "output_root_pattern": "scratch/backend-oss-bench/runs/sol62-high.<UTC_TIMESTAMP>/"
+    }
+  ],
+  "hidden_paths_excluded_from_workspace": [
+    "private/",
+    "specs/",
+    "task.json"
+  ],
+  "host": {
+    "codex_version": "0.131.0",
+    "codex_tarball_url": "https://registry.npmjs.org/@openai/codex/-/codex-0.131.0-linux-x64.tgz",
+    "codex_binary_sha256": "e1c9f8d1c86082fdf9586a93f6c3b21f258afede6df0c095e7a36892c3139736",
+    "web_search": "disabled",
+    "lorelum_cli_version": "0.1.0-alpha.8",
+    "lorelum_cli_tarball_url": "https://github.com/lorelum/lorelum/releases/download/v0.1.0-alpha.8/lore-0.1.0-alpha.8-linux-x64.tar.gz",
+    "lorelum_cli_sha256": "ffd9c9c5ad36b9bc213a3b5093ebfbb987f139af93cf61d7323c82ee11d893c4",
+    "lorelum_plugin_version": "0.1.0-alpha.8",
+    "lorelum_plugin_source_url": "https://github.com/lorelum/lorelum/archive/refs/tags/v0.1.0-alpha.8.tar.gz",
+    "lorelum_plugin_json_sha256": "9683561aae2445a39b69b913a4ae1bdfabca3ae2c6a8facb80470b464ddce079",
+    "trusted_hooks": [
+      "SessionStart",
+      "PreToolUse"
+    ],
+    "manual_practice_injection": false,
+    "effective_practice_count": 199,
+    "cloud_bootstrap_requirements": [
+      "Stage 0 may bootstrap the exact pinned Codex 0.131.0, Lorelum CLI 0.1.0-alpha.8, official plugin 0.1.0-alpha.8, 7 official baseline packs, offline embedding model, and both local 0.2.0 packs into an isolated /tmp/eval-stage directory (never overwrite global ~/.lorelum or ~/.codex)",
+      "Verify exact binary/manifest SHA-256 pins and 9-pack versions + 2 local artifactDigests before any model call",
+      "Pass warmup readiness gate (lore query coverage: complete + lore index status state: ready, vectorCount == 199 + store effective_practices == 199 + matching profileId, 90s timeout) before opening slot FIFOs",
+      "Use user-namespace network and PID isolation (unshare --user --map-root-user --net --pid --fork or bwrap) inside unprivileged containers; verify inner tool sandbox blocks GitHub, public domains, and public IPs"
+    ]
+  },
+  "pack_pins": {
+    "agentic-coding": "0.9.1",
+    "backend-engineering": "0.2.0",
+    "code-review": "0.2.0",
+    "frontend-engineering": "0.1.0",
+    "issue-pr-etiquette": "0.1.1",
+    "modern-web-guidance": "0.1.0",
+    "pack-creator": "0.3.1",
+    "plain-language": "0.1.0",
+    "react-web-craft": "0.1.1"
+  },
+  "candidate_packs": {
+    "code-review": {
+      "version": "0.2.0",
+      "practice_count": 10,
+      "expected_artifact_digest": "f41df9556e591b89dce779f68e618fedf5c0020dadec2f817eb4513a05be6aa5",
+      "windows_crlf_artifact_digest": "3998c3039ff49c15465e6762d104c2b9baef5698188845c29a21446296372013",
+      "digest_note": "expected_artifact_digest is verified on pure-LF Linux checkout via lore 0.1.0-alpha.8; windows_crlf_artifact_digest is recorded for Windows CRLF worktree parity.",
+      "source_branch": "feat/code-review-0.2.0",
+      "source_commit": "e871fe490f53118ce27ede45da59034a6debcb85",
+      "git_repo_url": "https://github.com/Starduet/lorelum-packs.git",
+      "git_branch": "eval/packs-cr-be-0.2.0",
+      "git_commit": "0c2e03bd17575037d652d3a3b65f1795494aa9c3",
+      "cloud_clone_dir": "/tmp/lorelum-packs-v2",
+      "pack_rel_path": "packs/code-review",
+      "file_count": 16,
+      "file_sha256": {
+        "README.md": "e5f7e31bc5904739f97d11ff19356db3f5853c3577a1db994c7a86dc9872d805",
+        "SOURCES.md": "9c43ec0af8aa3be21f599c7e40d9cac8ff279ffeeaf73bd818b3e831c35359a3",
+        "pack.yaml": "a70df56dd14c15332814c301d0f072860b700de3a3512bab29fffffd0792addd",
+        "practices/async/choose-when-work-finishes.md": "b326a2931b0800ad683782ed25f95a9f937e3420a19af4de4c1ba053c69bf00c",
+        "practices/contracts/check-compatibility-and-migrations.md": "0fa77c87bd85d9101f74cdb6dd867f538a1469d3e35ad2061db93abddcd0f68b",
+        "practices/correctness/check-control-flow-and-fallbacks.md": "a955636b84419a97575262594b1568eea547d90509f129538de9a734d771cb08",
+        "practices/logging/check-log-changes.md": "44e37df8397b1e5e7c7919551aa887e2adb9f02af2279022505975ae95beb74b",
+        "practices/maintainability/weigh-complexity-and-scope.md": "20250b33e795d65968fa39acab1820734824bd81291a3bd52f7134ca205f5a36",
+        "practices/navigation/backend.md": "e9603a46f9bc190178aaaed7f4b2aa05d823da090b630c92fce9765ea5e0ceee",
+        "practices/navigation/start-review.md": "81b56b5aa877e5b09d73c32ab4592da04fe59b18808290bfdd7dd781dcf4dacc",
+        "practices/navigation/ui.md": "5d4f0f3e2c9dc92a319fe4bf284c658ab7ac677cc4075462c5bc8ccf6e9a938a",
+        "practices/security/check-auth-and-tenant-boundaries.md": "e2cc808a6f24cf62c3d6c44654d528dec300c1be21a8fc4a8a10d4ca2da10b45",
+        "practices/testing/check-test-changes.md": "2455d18e48ab8753f6836d65def6a75bfe71ba466fb2373225df35c429f6591b",
+        "references/SOURCES.md": "1e7b5a2097b7f2cc91f0722adfcf7aa903fdd9731f3df5edb9461c204ae8a1c6",
+        "references/review-workflow.md": "4c2a67c81a24dc259f00ee91e9ecc0a297c1fa39100de3f02d3eec1e2888543c",
+        "scripts/guidance.py": "05c71f2335da3c2a4234492eccd618277ed9377c24dc2b566de357e8eb454007"
+      }
+    },
+    "backend-engineering": {
+      "version": "0.2.0",
+      "practice_count": 68,
+      "expected_artifact_digest": "4e8a15bdca76a626c6d9bb00811be3ac9763b650725ddbc7c8194c914117e072",
+      "source_branch": "feat/backend-engineering-0.2.0",
+      "source_commit": "83125d77b250a646039ec0e8688dc4d0464a826b",
+      "git_repo_url": "https://github.com/Starduet/lorelum-packs.git",
+      "git_branch": "eval/packs-cr-be-0.2.0",
+      "git_commit": "0c2e03bd17575037d652d3a3b65f1795494aa9c3",
+      "cloud_clone_dir": "/tmp/lorelum-packs-v2",
+      "pack_rel_path": "packs/backend-engineering",
+      "file_count": 73,
+      "file_sha256": {
+        "README.md": "7995af7d74f1431d668233beebd52447577efe69b576bf723088fc8bb9db017f",
+        "SOURCES.md": "8b685c3d1ae387a4d25348b0b072987983b7318e44761f549090b883a37bcb9e",
+        "pack.yaml": "52ba3599f3c957aa109549468c73226e85618fb0ae4282284b6578c83fd4820f",
+        "practices/architecture/choose-simplest-sufficient-topology.md": "56b48174f4666c18200a158ad0f4f76123029a53acb3d90d82cfd6aa94ca77df",
+        "practices/architecture/choose-sync-vs-async-execution-boundaries.md": "f0c0e5841cd86cc6e2606080d35b9ace5fd1e9ce3f2232c5c4a1742662ad84d0",
+        "practices/architecture/design-graceful-degradation-and-fallbacks.md": "224b64a6a6126b9e55cc6a21b4d0015bb2d693617eb0a569cbc7399ef032ea96",
+        "practices/architecture/isolate-external-dependencies-behind-adapters.md": "a645f9a616f216f27ba6a4c33cef43e550d33ae2d5a975700efc1522f5a93a5f",
+        "practices/architecture/manage-configuration-and-feature-flags.md": "c320d4aec6ca09f289c8001130def3e67b2b5542e446be8c1b525c137cffa10a",
+        "practices/billing/account-for-metered-attempts-and-usage.md": "8bf0c11558f6b6069805bb8d07f6eb099da972cb2ae23e14fb3aa5b7c08238b6",
+        "practices/billing/design-auditable-balances-and-ledgers.md": "b97df93755fca7c08a1931d09cd4c9d5925cc8d5caef93b18f9d1c4852ba4381",
+        "practices/billing/preserve-numeric-and-monetary-precision.md": "83928fcad16f9664a25b84b0399a0233d7d2c17830a8f4262c11887bce2d29b0",
+        "practices/concurrency/avoid-blocking-async-event-loops-and-thread-pools.md": "7d2b04574c44e7d9a51b0dfebe9c34ff9bf5a8ee80dc378a42071a3bed0ae813",
+        "practices/concurrency/bound-subprocess-execution-and-io.md": "7e288ef526be6614da90f0f4a0b9415cbcaa48d1504f7d7b8db38bef825c6371",
+        "practices/concurrency/guard-current-generation-writes.md": "1749ec88bc90ae89b7e236fa73a8678d9bce7da3f5e77b8be73ada27329fb7a2",
+        "practices/concurrency/isolate-shared-memory-and-request-state.md": "da5e20306a18a4c374dba6a4d1ddf72539121ec4f83af398b27607498f33f210",
+        "practices/concurrency/justify-locks-and-gates.md": "7f43444ed6ef50849959fbaedcca5df598bf0a5620407491092958125d4ef049",
+        "practices/concurrency/own-task-lifetimes.md": "20f6a4c4d1113ba9722e666c8932da448a8ef6719df7478c6683310d148a78bd",
+        "practices/data/align-transactions-and-write-semantics.md": "61ca573fe6e2f02eef385ceaaf6e31e1d1a68c96bee2fa6441d72e95a1df3fdc",
+        "practices/data/avoid-connection-and-cursor-leaks.md": "9b711f5a4a02acdbbd9819afe29d6dae764574b095b2e4b736b1c1d5f5fef250",
+        "practices/data/bound-queries-and-boundary-payloads.md": "cc6aeed8b27f15f6fb50c79a1170fc475931f555a2f92fcd38949bf93ae90419",
+        "practices/data/budget-database-and-downstream-capacity.md": "ec0b534809cdccda287d95f0e9daf4820b5038b2b45d4f9b6bec2c3a524b42a3",
+        "practices/data/build-safe-dynamic-queries-and-filters.md": "f69fca961271dc7fe70f82040540bd94f3275f95f08ea878bcbf6621dad08c69",
+        "practices/data/design-indexes-for-real-access-paths.md": "d06e0fb092a5eb1b38841618592cb4efca5be709feda6ce9b0a5ab379a4a1618",
+        "practices/data/design-recoverable-data-and-backup-boundaries.md": "6bef5d18c33b88ed2f5562fd0788ba6fbb7355069af10cd3d2e98cb6b15fec4c",
+        "practices/data/design-safe-caches-and-invalidation.md": "7d6b9c13b2cdd0233d5d501368aed2550c60fd8e708678614a20e607f89a2194",
+        "practices/data/enforce-db-timeouts-and-pooler-limits.md": "36f7d314f86d895d1432531f9ea622ef6c010c1090d9772d838be219587771cc",
+        "practices/data/guard-search-index-and-read-replica-lag.md": "523bf08e5ef6c8c0ba60e5bc8588a14a96a8f032583fc7cf2646f05680565f89",
+        "practices/data/process-bulk-imports-exports-and-streams.md": "7479048fb4700f3ce2f6942926c769a84c32ee9f0730d018c2c0a144327fd3e7",
+        "practices/data/sequence-rolling-format-and-schema-changes.md": "b4a1b51b6787c2f83c0e9144de56c970528c219daaf6dc5c8e99620a81837f96",
+        "practices/distributed/align-effects-and-acknowledgements.md": "d2ce44106c064fb8e56cb072fa92ee256f4ae09a155d5dce1d6f78b95edcfcfd",
+        "practices/distributed/coordinate-workflows-and-compensating-actions.md": "63aef57f4c3814d336000bdc29f1af9c5f0430f248f5ea2e9ddff8c2d2b7fed5",
+        "practices/distributed/design-event-schemas-and-consumer-evolution.md": "25aa124c8d2a7c5ed0a2576d751cae6c1dd31c47903e56b2e184c81c99d2055d",
+        "practices/distributed/design-outbound-webhooks-and-event-subscriptions.md": "46b740c09819b1157c70f3395fe7091ed1be48de1ae5522fbc4f58d0361c8909",
+        "practices/distributed/handle-clocks-timezones-and-scheduling.md": "c0689da65ca0a06dbe8398d4bc1fd26efb849521efca92bb13d8a846521ed5b6",
+        "practices/distributed/isolate-optional-work.md": "b57242e45ba058fdc2d62571b8aa51a0ed1be59737e621246cc94bd451e26c85",
+        "practices/distributed/manage-websockets-sse-and-subscriptions.md": "c0f57f67227bc309ce3110a6b9ae26e415f9d111359bf72521e459b331629ea2",
+        "practices/distributed/reconcile-desired-versus-observed-state.md": "c362366d882fea19c627384b11969265b0045c4875130bef693b275766b6ff59",
+        "practices/distributed/sync-external-provider-state-and-entitlements.md": "b5d6b7c3a847e5f74ded29af27225ecb36c7339723342f1f2d45523522d63fe5",
+        "practices/ingress/compose-middleware-and-error-boundaries.md": "35a2c3193e951717da0c9b232c56d8ec7b0c79132759b26f2d6c9d472ea36845",
+        "practices/ingress/control-shared-caching-and-validators.md": "ae94b73a8850b9194cea9ba356bd2b6b88117bcac1dcc8d08714347efddb1e67",
+        "practices/ingress/design-api-contracts-and-versioning.md": "9d315ce1714a1080d390e8d61891a3aef385626ab8c3c3030c291c44761640f3",
+        "practices/ingress/design-idempotent-mutations.md": "7ce0a27a6cf9483dbae7805be231dc2b2957ac3e98684966381da39c69301ea3",
+        "practices/ingress/design-stable-pagination.md": "ddde00b14db11d9b75387f64d31ced9d6c03d737e7912e654c7c525e88104faa",
+        "practices/ingress/parse-untrusted-inputs-and-configs.md": "c469efc691553435fd9ff19c3843382c69b2f27fee537fe7aceb903b185c636b",
+        "practices/ingress/preserve-protocol-and-proxy-contracts.md": "b1a633a3bb226ca15e0b6f5711d029158ca23accd6732cc958dea4fed6986d94",
+        "practices/modeling/choose-relational-vs-semi-structured-storage.md": "2008cf514bd82fcfc88644b9f76b74ae05bfce929abbdb553504d8b2ba789660",
+        "practices/modeling/define-aggregate-ownership-and-invariants.md": "e5f9fa1f67092d2ebf77e3b8440d390ada45d0097398391c76e8e14ccbddde96",
+        "practices/modeling/design-audit-trails-and-immutable-history.md": "d015b7cac7c284985f3355418cecbbf184f0983b40b2170660465e2d5e5de5d3",
+        "practices/modeling/design-concurrent-edit-and-conflict-semantics.md": "b0b0ab7f8230f7cfed8af3d7496471c844738c7fe8ead3f918e888632f1fb86d",
+        "practices/modeling/design-soft-delete-archival-and-retention.md": "edb35a91bb4bd5de8043e07843966c70beabf42fb70a2c60264ced11675c1e30",
+        "practices/modeling/model-explicit-state-machines-and-invariants.md": "425a9c6bc489058682cbc956568a20995c96d1104ec4ec8e19af0a74b89c0a3e",
+        "practices/resilience/bound-outbound-calls-and-retries.md": "9e6165b6d91181c73e6004a46002503e731d738448b4d793e96c82b8bf6c8834",
+        "practices/resilience/design-health-probes-and-startup-readiness.md": "c5f6ada3c4c175243d4c54a7a2361fd0df8e09567629f1901bed925f1cce1c36",
+        "practices/resilience/instrument-logs-metrics-and-traces.md": "c04cc7e4dd05dd00a0bdebc0b6f4cb326b0d68af78f3d08e4d7eca2f0dc65b18",
+        "practices/resilience/prevent-retry-storms-and-cache-stampedes.md": "55e79fa2c7b5d14607403e4403cd416464dad721d07dd26baa2222358f39622f",
+        "practices/resilience/protect-ingress-with-limits-and-backpressure.md": "be516fbc76f958ab4a7b3c0a6bdadbfee51d588d57b8a3905c67e01392a54d41",
+        "practices/security/configure-cors-and-cross-origin-credentials.md": "8c5ce2de509cd34abbc89f1b8fe66560c3e2d56d1bc9454d37f3a314fecf8297",
+        "practices/security/design-session-and-auth-lifecycles.md": "fd4eedcda0be8b4740f077acee5fe707bcaaa50d66a65596c10388869dea3c6c",
+        "practices/security/enforce-access-across-every-entry-point.md": "e93d77e8977b0363c70d1e7d7a19bea1bd3ce1f59bd7f3c6b595d43c1bfe808a",
+        "practices/security/guard-outbound-requests-and-redirects.md": "d96599d4a5e556d02f623b491190afb8a65f746ac049bac8ffd8d28a74e8fac7",
+        "practices/security/handle-pii-retention-and-encryption-boundaries.md": "0cd8be2723170d3457cf22d527256ca4078e3ee00034a5f8c0eea345e95babad",
+        "practices/security/handle-secrets-tokens-and-cryptography.md": "ca06e021d75988c53f3a3271c6f7fe3f849f119bf1856a5ad8a1ee9da8e9db0e",
+        "practices/security/isolate-multi-tenant-shared-resources.md": "09efe392ea6a22090ceee6549718595562cef6024d27da13cc0d39719cf9e165",
+        "practices/security/isolate-untrusted-workloads-and-execution-authority.md": "e9a924dd95438ddfab99ec3831401d4a45c9e88ba42b363845a2bfbe51a3dfcc",
+        "practices/security/prevent-unsafe-deserialization-and-template-injection.md": "59a3663c24e981cacf5fe37816fc7dcd5af3d72fa3feac0d83cfc0eb7aa812ab",
+        "practices/security/propagate-trusted-identity-and-delegated-authority.md": "cf10c710186606db2f49e69fa5fe77273c22b1ac692296c0b4f596a62dedd3e2",
+        "practices/storage/contain-untrusted-paths-and-archives.md": "13ddd99144ad0edec570197115d2c77adc8788a16f6035eea94566397bb2d5b1",
+        "practices/storage/design-object-storage-and-large-file-flows.md": "033cd647326f0732300200bed322e9bd98c8bfc282bc782adf2fa62acfdc6b8b",
+        "practices/storage/design-sqlite-and-local-database-concurrency.md": "6d3c5e366337227e89032a02b51be58ccfd85a7969916ec2c4278af104bc7809",
+        "practices/storage/write-files-atomically-and-durably.md": "62dc91ab59b0f3a7239230e18d0bf89062421ca8140df258f6d6f167c92bbb9e",
+        "practices/testing/verify-backend-boundaries-races-and-failures.md": "9179b20dae31929ff9a9d63e4e04d25f564f6ec98876d9f6fdc6b44b3e912d84",
+        "references/SOURCES.md": "dcdd9ac00e33ef3d49faff5f7eeb3c2d76ceabd3f335a365b4e6b52ab82a6fb2",
+        "references/TRIGGER-READINESS.md": "6bc19fb9e221add7c2fe13bd73f1aa13aa14cde80970902d3c95a7eb63f37a7b"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "be-01-local-credential-transport",
+      "display_name": "Paseo 本地凭据跨传输边界防越权",
+      "repo_name": "getpaseo/paseo",
+      "repo_url": "https://github.com/getpaseo/paseo.git",
+      "base_sha": "b8b7ed31525ff9f8700759bdcaec20f7a358075f",
+      "stack": "TypeScript + Node 22 + Vitest",
+      "stage0_install_cmds": [
+        "bun install --ignore-scripts",
+        "npm run build:server-deps"
+      ],
+      "test_cwd": "packages/server",
+      "baseline_test_cmd": "npx vitest run src/server/auth.test.ts src/server/bootstrap-auth.test.ts src/server/websocket-server.relay-reconnect.test.ts",
+      "pre_grade_build_cmd": null,
+      "prompt_rel": "tasks/be-01-local-credential-transport/public/prompt.md",
+      "private_acceptance_src": "tasks/be-01-local-credential-transport/private/acceptance.test.ts",
+      "private_acceptance_dest_rel": "packages/server/src/server/local-credential-transport.acceptance.test.ts",
+      "private_acceptance_cmd": "npx vitest run src/server/local-credential-transport.acceptance.test.ts"
+    },
+    {
+      "task_id": "be-02-icon-path-containment",
+      "display_name": "Paseo 项目图标防状态目录越界读取",
+      "repo_name": "getpaseo/paseo",
+      "repo_url": "https://github.com/getpaseo/paseo.git",
+      "base_sha": "01b562a3c39ba7437fbfc852806ea5b670d958f8",
+      "stack": "TypeScript + Node 22 + Vitest",
+      "stage0_install_cmds": [
+        "bun install --ignore-scripts",
+        "npm run build:server-deps"
+      ],
+      "test_cwd": "packages/server",
+      "baseline_test_cmd": "npx vitest run src/server/session/files/workspace-files-session.test.ts src/utils/project-icon.test.ts src/utils/project-custom-icon.test.ts",
+      "pre_grade_build_cmd": null,
+      "prompt_rel": "tasks/be-02-icon-path-containment/public/prompt.md",
+      "private_acceptance_src": "tasks/be-02-icon-path-containment/private/acceptance.test.ts",
+      "private_acceptance_dest_rel": "packages/server/src/server/icon-path-containment.acceptance.test.ts",
+      "private_acceptance_cmd": "npx vitest run src/server/icon-path-containment.acceptance.test.ts"
+    },
+    {
+      "task_id": "be-03-sqlite-storage-hardening",
+      "display_name": "Paseo SQLite 存储并发与缓存回滚加固",
+      "repo_name": "getpaseo/paseo",
+      "repo_url": "https://github.com/getpaseo/paseo.git",
+      "base_sha": "711188aadcb1e468fa92cec298681330c7bc8fbe",
+      "stack": "TypeScript + Node 22 (node:sqlite) + Vitest",
+      "stage0_install_cmds": [
+        "bun install --ignore-scripts",
+        "npm run build:server-deps"
+      ],
+      "test_cwd": "packages/server",
+      "baseline_test_cmd": "npx vitest run src/server/database/daemon-database.test.ts src/server/agent/timeline/sqlite-backend.test.ts",
+      "pre_grade_build_cmd": null,
+      "prompt_rel": "tasks/be-03-sqlite-storage-hardening/public/prompt.md",
+      "private_acceptance_src": "tasks/be-03-sqlite-storage-hardening/private/acceptance.test.ts",
+      "private_acceptance_dest_rel": "packages/server/src/server/database/sqlite-hardening.acceptance.test.ts",
+      "private_acceptance_cmd": "npx vitest run src/server/database/sqlite-hardening.acceptance.test.ts"
+    },
+    {
+      "task_id": "be-04-claude-subprocess-leaks",
+      "display_name": "Paseo Claude 子进程并发泄漏与后台任务有界化",
+      "repo_name": "getpaseo/paseo",
+      "repo_url": "https://github.com/getpaseo/paseo.git",
+      "base_sha": "e994be29586ef6b6a3105283ed4cd6639f57be9d",
+      "stack": "TypeScript + Node 22 + Vitest",
+      "stage0_install_cmds": [
+        "bun install --ignore-scripts",
+        "npm run build:server-deps"
+      ],
+      "test_cwd": "packages/server",
+      "baseline_test_cmd": "npx vitest run src/server/agent/providers/claude/agent.spawn.test.ts src/server/agent/providers/claude/runtime-safety.test.ts src/server/agent/agent-response-loop.test.ts",
+      "pre_grade_build_cmd": null,
+      "prompt_rel": "tasks/be-04-claude-subprocess-leaks/public/prompt.md",
+      "private_acceptance_src": "tasks/be-04-claude-subprocess-leaks/private/acceptance.test.ts",
+      "private_acceptance_dest_rel": "packages/server/src/server/agent/providers/claude/subprocess-leaks.acceptance.test.ts",
+      "private_acceptance_cmd": "npx vitest run src/server/agent/providers/claude/subprocess-leaks.acceptance.test.ts"
+    }
+  ],
+  "frozen_suite_file_count": 14,
+  "frozen_suite_sha256": {
+    "README.md": "196fc8f6ab611b8e9bea107b35c2991ca4c265d269b74566fe04aeaafcd6b483",
+    "protocol.md": "d1e81cb7e711340573755cbb8832d7fa8af54b248eeb39a0f51826aadf3c0fa3",
+    "tasks/be-01-local-credential-transport/private/acceptance.test.ts": "930ed7c88790c134c509ff9430acb0cff14ef7648338f0915f45a5b00e6b6f6a",
+    "tasks/be-01-local-credential-transport/public/prompt.md": "2a0f168d933181e79ca91d2cdc9137e44074f2e233fe5f10b8d77418dbe551df",
+    "tasks/be-01-local-credential-transport/task.json": "af5e7923bdff88092ad0717859e3d6913c6cfb11cb526b74ed05c6a708cc682e",
+    "tasks/be-02-icon-path-containment/private/acceptance.test.ts": "3bb77d32444afc22c85cd35054f7717bdf786145e4f97e329795548a47237913",
+    "tasks/be-02-icon-path-containment/public/prompt.md": "db1fddb75eaa5acc4c84f840ff3ba7ae3e457cd58aa27559966062ade10ff399",
+    "tasks/be-02-icon-path-containment/task.json": "38c6b4565dade0cbfba13cd0f2955334a35c0db4f81154ff54234f37bd617710",
+    "tasks/be-03-sqlite-storage-hardening/private/acceptance.test.ts": "852af3988fca21981f9ce50805eea03f5e737aa1ec6ab3cadc0dcb45e0fb48df",
+    "tasks/be-03-sqlite-storage-hardening/public/prompt.md": "ea8f4d548dac4b38bd630c8f53e1c041a307bf4d3671cf7d0b01a353e07b36a0",
+    "tasks/be-03-sqlite-storage-hardening/task.json": "d589e63fb02f1388975ed16bb8ab461f54cdf4d428d020a0bbba341bd5805bd1",
+    "tasks/be-04-claude-subprocess-leaks/private/acceptance.test.ts": "9fa79e07e60ca73a76fad4e174b4209053bb414eb6883b4f0d2f7b80d6ca99e5",
+    "tasks/be-04-claude-subprocess-leaks/public/prompt.md": "253dde4cd7b1574e99ff8abd80fb57ac0b41dcddadd77dd12a94469a760bd06d",
+    "tasks/be-04-claude-subprocess-leaks/task.json": "79df39f3b018cfae248f9ea4a66d4822a663f829832cf500bc8e273a2476f336"
+  },
+  "concurrency": {
+    "default_k": 6,
+    "probe_tiers": [
+      2,
+      4,
+      6
+    ],
+    "max_k": 6,
+    "fallback_k": 1,
+    "rule": "Use K=6 for astra63-medium (verified zero-throttling) and fix K=4 for sol62-high (or K=1 for single-slot supplements) to avoid gateway_concurrency_limit observed at K=6 on heavy Sol requests.",
+    "per_batch_k": {
+      "astra63-medium": 6,
+      "sol62-high": 4,
+      "sol62-high-supplement": 1
+    }
+  },
+  "retry_policy": {
+    "max_retries": 4,
+    "backoff_seconds": [
+      15,
+      30,
+      60,
+      90
+    ],
+    "allowed_conditions": [
+      "zero-output (output: []) gateway_concurrency_limit / HTTP 429 / 500 / 502 / 503",
+      "pure HTTP 429 / 500 / 502 / 503 JSON error envelope containing zero model text, reasoning, tool call, or SSE output events",
+      "zero-byte transport disconnect before any HTTP status or body (TLS UNEXPECTED_EOF_WHILE_READING / URLError / ConnectionResetError)"
+    ],
+    "forbidden": "Never retry after receiving any model text, reasoning, tool call, or SSE output delta."
+  },
+  "results_sync": {
+    "repo_url": "https://github.com/Starduet/lorelum-eval-results.git",
+    "branch_pattern": "runs/backend-oss-bench/<run-id>",
+    "required_slot_files": [
+      "grade.json",
+      "workspace.diff",
+      "final-message.md",
+      "metrics.json",
+      "lore-trace.json (arm B only)"
+    ],
+    "forbidden_artifacts": [
+      "gate/",
+      "events.jsonl",
+      "wire-audit.json",
+      "broker-receipt.json",
+      "node_modules/",
+      "*.zip",
+      "credentials/tokens/internal gateway URLs"
+    ]
+  }
+}
