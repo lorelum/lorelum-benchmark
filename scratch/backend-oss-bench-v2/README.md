@@ -12,7 +12,7 @@
 | 任务 ID | 人话名称 | 真实仓 & 起跑 `base_sha` | 技术栈 | 核心后端工程压力（题面不剧透） |
 | :--- | :--- | :--- | :--- | :--- |
 | `xbe-01-plane-ws-unauth-guard` | **Plane 实时协作 WebSocket 未认证连接防内存打爆** | `makeplane/plane` @ `d1af232b10c2`（2026-12） | TypeScript + Node 22 + Vitest | 服务端单帧 `maxPayload` 上限、未认证连接存活超时与累计字节封顶（含 Buffer/string）、认证成功后解除限制且不泄漏定时器/监听 |
-| `xbe-02-outline-docx-zip-bounds` | **Outline Word 导入解压炸弹与共享偏移绕过防护** | `outline/outline` @ `0db2c71099dd`（2026-11） | TypeScript + Node 22 + Vitest | 统一压缩包解析边界防第三方库绕过、限制条目数与真实解压膨胀体积、拦住共享本地数据段的重叠压缩包炸弹、超限返回清晰导入错误 |
+| `xbe-02-outline-oauth-no-proxy` | **Outline OAuth 令牌交换遵循 NO_PROXY 出口代理规则** | `outline/outline` @ `ef207d084233`（2026-12） | TypeScript + Node 22 + Vitest | OAuth2 令牌交换与常规外呼统一遵循 `NO_PROXY` / `no_proxy`（精确域名、子域后缀、通配符）及缺少内部客户端能力时的安全降级 |
 | `xbe-03-sealos-debt-pod-recreate` | **Sealos 欠费停机控制器 Pod 重建防卡死与 Finalizer 剥离** | `labring/sealos` @ `e8ccd44ba983`（2026-11） | Go + controller-runtime | 欠费停机删旧重建有界超时、全路径 `defer watcher.Stop()` 防泄漏、Watch 提前断开绝不静默返回成功、旧 Pod 与停机/恢复克隆体剥离租户 Finalizer |
 | `xbe-04-outline-log-url-redaction` | **Outline 日志与异常堆栈嵌入 URL 敏感参数统一脱敏** | `outline/outline` @ `43eca25a1e42`（2026-12） | TypeScript + Node 22 + Vitest | 统一日志与 Sentry 敏感查询参数过滤口径、覆盖顶层/嵌套字符串及 `Error.message`/`stack` 内嵌 URL、保留普通 URL 原样不变 |
 
