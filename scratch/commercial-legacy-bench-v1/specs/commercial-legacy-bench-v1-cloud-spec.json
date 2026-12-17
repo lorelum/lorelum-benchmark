@@ -1,5 +1,5 @@
 {
-  "spec_version": "2.0-dsh-cloud",
+  "spec_version": "2.1-dsh-cloud",
   "suite_name": "commercial-legacy-bench-v1",
   "purpose": "5-arm head-to-head comparison on 4 full unmodified commercial legacy backend repositories (vendure-ecommerce/vendure & calcom/cal.com) with raw wish-style complaint prompts, running on DeepSeek Harness (dsh@0.3.0-rc.3) with deepseek-v4.1-flash.",
   "arms": [
@@ -79,8 +79,11 @@
         "DEEPSEEK_API_KEY",
         "DEEPSEEK_BASE_URL"
       ],
-      "protocol_autodetect": "Probe custom DEEPSEEK_BASE_URL in Stage 0: use @deepseek-ai/dsh-llm-pi-ai (api: openai-completions, compat.thinkingFormat: deepseek) for OpenAI-compatible endpoints or built-in llm-deepseek for native DeepSeek /v1/messages endpoints; record chosen adapter in metrics.json (never log raw URL or API key).",
-      "output_root_pattern": "scratch/commercial-legacy-bench-v1/runs/deepseek-v4.1-flash.<UTC_TIMESTAMP>/"
+      "protocol_autodetect": "Use verified native DeepSeek /v1/messages adapter (llm-deepseek) with streaming SSE broker, reasoningEffort=low, maxTokens=65536, streamIdleTimeoutMs=300000, and hard 600s per-slot wall-clock timeout.",
+      "output_root_pattern": "scratch/commercial-legacy-bench-v1/runs/deepseek-v4.1-flash.<UTC_TIMESTAMP>/",
+      "reasoning_effort": "low",
+      "protocol_adapter": "llm-deepseek",
+      "slot_timeout_seconds": 600
     }
   ],
   "hidden_paths_excluded_from_workspace": [
@@ -118,7 +121,13 @@
     ],
     "manual_practice_injection": false,
     "effective_practice_count": 199,
-    "setup_guide_rel": "dsh-cloud-setup-guide.md"
+    "setup_guide_rel": "dsh-cloud-setup-guide.md",
+    "protocol_adapter": "llm-deepseek",
+    "broker_response_mode": "streaming SSE",
+    "reasoning_effort": "low",
+    "max_tokens": 65536,
+    "stream_idle_timeout_ms": 300000,
+    "slot_timeout_seconds": 600
   },
   "pack_pins": {
     "agentic-coding": "0.9.1",
@@ -367,11 +376,11 @@
   "frozen_suite_file_count": 15,
   "frozen_suite_sha256": {
     "README.md": "29bcd237197954d8673b692705e540cfaeea179070d8d53bc4e01bdf464fa0c6",
-    "dsh-cloud-setup-guide.md": "7dcf343528a77b498ffb97fc775002aa6af323ff89db8ed1011e32a17d6435aa",
+    "dsh-cloud-setup-guide.md": "83a7df12288f1b6423b6e15b8842bba5fc901576b1a8b27451c9a25729402e42",
     "protocol.md": "b2e126f3c6af1700e528536f66d17c662063d6f4e3c8277a622456f11b85e39b",
     "tasks/clb-01-vendure-session-tx-cache/task.json": "9416f2106903aef57935d0199a04290ebf86100e83c5c5061a20639bec02d077",
     "tasks/clb-01-vendure-session-tx-cache/private/acceptance.e2e-spec.ts": "9a3875a083aca9ee31c74786517af5068aa9ea745755c82dc226b9fde0584374",
-    "tasks/clb-01-vendure-session-tx-cache/public/prompt.md": "e7dd860a9c25546c2d605c57601fe27bf91955efc777b87bf5648ed0525fe3a1",
+    "tasks/clb-01-vendure-session-tx-cache/public/prompt.md": "8c5537a1a23d23c7fffc303aff6c72f3c58e01fe63becdfd721a76018228cf6f",
     "tasks/clb-02-vendure-cancel-order-atomic/task.json": "e4ab0fce6b00b7ca1cd1c36c2f299583a1ab12352d5c36358a57f6bd8c569d6e",
     "tasks/clb-02-vendure-cancel-order-atomic/private/acceptance.e2e-spec.ts": "a686619058c6d3ac7bcc911e1434e759ff269afb196c01b696fd1bf29d9fe9fb",
     "tasks/clb-02-vendure-cancel-order-atomic/public/prompt.md": "38d047cef927ec16d061946f6298793b4cdf853460ed940c682f6a70bc267109",

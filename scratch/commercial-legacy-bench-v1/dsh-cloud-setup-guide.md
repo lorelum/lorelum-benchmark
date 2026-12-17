@@ -74,7 +74,7 @@ Stage 0 装完 `dsh` 后，先对 `$DEEPSEEK_BASE_URL` 做 1 次极轻量协议�
     model: deepseek-v4.1-flash
 ```
 
-### 方案 2（若自定义端点兼容 DeepSeek 原生 `/v1/messages` 协议）：原生 `llm-deepseek`
+### 方案 2（推荐，已验证端点原生支持 DeepSeek `/v1/messages` 协议）：原生 `llm-deepseek`
 ```yaml
 - id: tool-web
   disabled: true
@@ -86,6 +86,9 @@ Stage 0 装完 `dsh` 后，先对 `$DEEPSEEK_BASE_URL` 做 1 次极轻量协议�
 - id: llm-deepseek
   config:
     baseURL: !!js process.env.DEEPSEEK_BASE_URL
+    reasoningEffort: low
+    maxTokens: 65536
+    streamIdleTimeoutMs: 300000
     models:
       - id: deepseek-v4.1-flash
         name: DeepSeek-V4.1-Flash
