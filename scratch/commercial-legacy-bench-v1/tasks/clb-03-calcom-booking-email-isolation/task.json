@@ -14,7 +14,7 @@
   "stage0_install_cmds": [
     "bun install --ignore-scripts",
     "node node_modules/@prisma/client/scripts/postinstall.js",
-    "PATH=\"$PWD/node_modules/.bin:$PATH\" bun --cwd packages/prisma x prisma generate"
+    "cd packages/prisma && PATH=\"$PWD/../../node_modules/.bin:$PATH\" bun x prisma generate"
   ],
   "test_cwd": ".",
   "baseline_test_cmd": "TZ=UTC node node_modules/vitest/vitest.mjs run packages/features/bookings/lib/handleNewBooking/test/fresh-booking.test.ts",

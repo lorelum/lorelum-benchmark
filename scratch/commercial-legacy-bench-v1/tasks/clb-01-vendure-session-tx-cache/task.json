@@ -13,13 +13,13 @@
   ],
   "stage0_install_cmds": [
     "bun install --ignore-scripts",
-    "bun --cwd packages/common run build",
-    "bun --cwd packages/core run build",
-    "bun --cwd packages/testing run build"
+    "cd packages/common && bun run build",
+    "cd packages/core && bun run build",
+    "cd packages/testing && bun run build"
   ],
   "test_cwd": "packages/core",
   "baseline_test_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/session-management.e2e-spec.ts",
-  "pre_grade_build_cmd": "bun --cwd packages/core run build",
+  "pre_grade_build_cmd": "cd packages/core && bun run build",
   "prompt_rel": "tasks/clb-01-vendure-session-tx-cache/public/prompt.md",
   "private_acceptance_src": "tasks/clb-01-vendure-session-tx-cache/private/acceptance.e2e-spec.ts",
   "private_acceptance_dest_rel": "packages/core/e2e/session-active-order-tx.acceptance.e2e-spec.ts",

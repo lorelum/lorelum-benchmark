@@ -270,13 +270,13 @@
       ],
       "stage0_install_cmds": [
         "bun install --ignore-scripts",
-        "bun --cwd packages/common run build",
-        "bun --cwd packages/core run build",
-        "bun --cwd packages/testing run build"
+        "cd packages/common && bun run build",
+        "cd packages/core && bun run build",
+        "cd packages/testing && bun run build"
       ],
       "test_cwd": "packages/core",
       "baseline_test_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/session-management.e2e-spec.ts",
-      "pre_grade_build_cmd": "bun --cwd packages/core run build",
+      "pre_grade_build_cmd": "cd packages/core && bun run build",
       "prompt_rel": "tasks/clb-01-vendure-session-tx-cache/public/prompt.md",
       "private_acceptance_src": "tasks/clb-01-vendure-session-tx-cache/private/acceptance.e2e-spec.ts",
       "private_acceptance_dest_rel": "packages/core/e2e/session-active-order-tx.acceptance.e2e-spec.ts",
@@ -298,13 +298,13 @@
       ],
       "stage0_install_cmds": [
         "bun install --ignore-scripts",
-        "bun --cwd packages/common run build",
-        "bun --cwd packages/core run build",
-        "bun --cwd packages/testing run build"
+        "cd packages/common && bun run build",
+        "cd packages/core && bun run build",
+        "cd packages/testing && bun run build"
       ],
       "test_cwd": "packages/core",
       "baseline_test_cmd": "PACKAGE=core node ../../node_modules/vitest/vitest.mjs run --config ../../e2e-common/vitest.config.mts e2e/order-process.e2e-spec.ts",
-      "pre_grade_build_cmd": "bun --cwd packages/core run build",
+      "pre_grade_build_cmd": "cd packages/core && bun run build",
       "prompt_rel": "tasks/clb-02-vendure-cancel-order-atomic/public/prompt.md",
       "private_acceptance_src": "tasks/clb-02-vendure-cancel-order-atomic/private/acceptance.e2e-spec.ts",
       "private_acceptance_dest_rel": "packages/core/e2e/order-cancel-refused.acceptance.e2e-spec.ts",
@@ -326,7 +326,7 @@
       "stage0_install_cmds": [
         "bun install --ignore-scripts",
         "node node_modules/@prisma/client/scripts/postinstall.js",
-        "PATH=\"$PWD/node_modules/.bin:$PATH\" bun --cwd packages/prisma x prisma generate"
+        "cd packages/prisma && PATH=\"$PWD/../../node_modules/.bin:$PATH\" bun x prisma generate"
       ],
       "test_cwd": ".",
       "baseline_test_cmd": "TZ=UTC node node_modules/vitest/vitest.mjs run packages/features/bookings/lib/handleNewBooking/test/fresh-booking.test.ts",
@@ -353,7 +353,7 @@
       "stage0_install_cmds": [
         "bun install --ignore-scripts",
         "node node_modules/@prisma/client/scripts/postinstall.js",
-        "PATH=\"$PWD/node_modules/.bin:$PATH\" bun --cwd packages/prisma x prisma generate"
+        "cd packages/prisma && PATH=\"$PWD/../../node_modules/.bin:$PATH\" bun x prisma generate"
       ],
       "test_cwd": ".",
       "baseline_test_cmd": "TZ=UTC node node_modules/vitest/vitest.mjs run packages/features/bookings/lib/payment/processPaymentRefund.test.ts",
@@ -369,16 +369,16 @@
     "README.md": "29bcd237197954d8673b692705e540cfaeea179070d8d53bc4e01bdf464fa0c6",
     "dsh-cloud-setup-guide.md": "7dcf343528a77b498ffb97fc775002aa6af323ff89db8ed1011e32a17d6435aa",
     "protocol.md": "b2e126f3c6af1700e528536f66d17c662063d6f4e3c8277a622456f11b85e39b",
-    "tasks/clb-01-vendure-session-tx-cache/task.json": "c06f31dd51f4e59880bee1ae26cbfec77a23a202dcb63f0ffc5c841b08989987",
+    "tasks/clb-01-vendure-session-tx-cache/task.json": "9416f2106903aef57935d0199a04290ebf86100e83c5c5061a20639bec02d077",
     "tasks/clb-01-vendure-session-tx-cache/private/acceptance.e2e-spec.ts": "9a3875a083aca9ee31c74786517af5068aa9ea745755c82dc226b9fde0584374",
     "tasks/clb-01-vendure-session-tx-cache/public/prompt.md": "e7dd860a9c25546c2d605c57601fe27bf91955efc777b87bf5648ed0525fe3a1",
-    "tasks/clb-02-vendure-cancel-order-atomic/task.json": "714534dbf3ea36ba91c592e515cc1ac422202332069fff9d2b594a19f0e96817",
-    "tasks/clb-02-vendure-cancel-order-atomic/private/acceptance.e2e-spec.ts": "1f48c1e2bf28e44d246b08944c544d4ce81ff76978b9bcb6c6e1a0ec166ae70f",
+    "tasks/clb-02-vendure-cancel-order-atomic/task.json": "e4ab0fce6b00b7ca1cd1c36c2f299583a1ab12352d5c36358a57f6bd8c569d6e",
+    "tasks/clb-02-vendure-cancel-order-atomic/private/acceptance.e2e-spec.ts": "a686619058c6d3ac7bcc911e1434e759ff269afb196c01b696fd1bf29d9fe9fb",
     "tasks/clb-02-vendure-cancel-order-atomic/public/prompt.md": "38d047cef927ec16d061946f6298793b4cdf853460ed940c682f6a70bc267109",
-    "tasks/clb-03-calcom-booking-email-isolation/task.json": "d3a22864e59616c6b48c1c5d52168a376bf3f03bc0185ab71ef44a5f02a91964",
+    "tasks/clb-03-calcom-booking-email-isolation/task.json": "ed2e93f685842b71fe37398aba1bf43fc4122d6c2b1f89f4e97b6616841d0594",
     "tasks/clb-03-calcom-booking-email-isolation/private/acceptance.test.ts": "c16363d0c6b8082bd750d5a9607aebb03d49a8408fd76a4a3541ac94026531a8",
     "tasks/clb-03-calcom-booking-email-isolation/public/prompt.md": "f9202a0b103a122e4551901bb36450c05b762543068118429c2af68be32afc98",
-    "tasks/clb-04-calcom-seated-multi-refund/task.json": "ff3ee75d04e9d4c0b685b5e1e0b6f283879272eaf2e10b32873891b7cad4b588",
+    "tasks/clb-04-calcom-seated-multi-refund/task.json": "c94ef74664cd8bbaad5d1d5cda26bd808695c72f50907e4da0e4ce099e02d682",
     "tasks/clb-04-calcom-seated-multi-refund/private/acceptance.test.ts": "531f2d5d06049015126aaa8d24e0e789993843f817997208c20f42f03dc8270a",
     "tasks/clb-04-calcom-seated-multi-refund/public/prompt.md": "2aff5673b9b7984aca8f30d8228ccc7579bf5246e110a5d16dc60fffb16a4bf7"
   },

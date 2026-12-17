@@ -275,29 +275,36 @@ describe('Acceptance: cancelOrder atomicity and event isolation when OrderProces
 
     it('leaves Order lines, stock, and events untouched when onTransitionStart returns false', async () => {
         cancelGuard = 'refuseWithFalse';
+        const falseGuardOrderId = await placeOrder(1);
         const stockBefore = await getStock();
 
         let cancelOrder: any;
         const published = await eventsPublishedBy(async () => {
-            ({ cancelOrder } = await adminClient.query(CANCEL_ORDER, { input: { orderId } }));
+            ({ cancelOrder } = await adminClient.query(CANCEL_ORDER, {
+                input: { orderId: falseGuardOrderId },
+            }));
         });
         expect(cancelOrder.errorCode).toBe('ORDER_STATE_TRANSITION_ERROR');
         expect(cancelOrder.transitionError).toBeTruthy();
         expect(published).toEqual([]);
 
-        const { order } = await adminClient.query(GET_ORDER, { id: orderId });
+        const { order } = await adminClient.query(GET_ORDER, { id: falseGuardOrderId });
         expect(order.state).toBe('PaymentSettled');
         expect(order.lines.map((l: any) => l.quantity)).toEqual([1]);
         expect(await getStock()).toEqual(stockBefore);
-        expect(historyCancellations(await getHistoryTypes(orderId))).toBe(1);
+        expect(historyCancellations(await getHistoryTypes(falseGuardOrderId))).toBe(0);
     });
 
     it('evaluates transition guards against post-cancellation Order totals and publishes all events on success', async () => {
         cancelGuard = 'requireZeroSubTotal';
+        const subTotalOrderId = await placeOrder(1);
+        const stockBefore = await getStock();
 
         let cancelOrder: any;
         const published = await eventsPublishedBy(async () => {
-            ({ cancelOrder } = await adminClient.query(CANCEL_ORDER, { input: { orderId } }));
+            ({ cancelOrder } = await adminClient.query(CANCEL_ORDER, {
+                input: { orderId: subTotalOrderId },
+            }));
         });
         expect(cancelOrder.state).toBe('Cancelled');
         expect(published).toHaveLength(5);
@@ -311,9 +318,9 @@ describe('Acceptance: cancelOrder atomicity and event isolation when OrderProces
             ]),
         );
 
-        const { order } = await adminClient.query(GET_ORDER, { id: orderId });
+        const { order } = await adminClient.query(GET_ORDER, { id: subTotalOrderId });
         expect(order.lines.map((l: any) => l.quantity)).toEqual([0]);
-        expect((await getStock()).stockAllocated).toBe(0);
+        expect((await getStock()).stockAllocated).toBe(stockBefore.stockAllocated - 1);
     });
 
     it('runs onTransitionStart guards once against the Order with cancelled lines', async () => {
