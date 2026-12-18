@@ -12,30 +12,59 @@ export type AutonomousPlan = {
   /** Randomizes ordering only; this is not a model sampling seed. */
   order_seed: number;
   common: {
-    environment_sha256: string; image_sha256: string; agent: string; model: string;
+    environment_sha256: string;
+    image_sha256: string;
+    agent: string;
+    model: string;
     /** SHA-256 of the normalized HTTPS chat-completions URL, without credentials. Optional only for historical plans. */
     model_endpoint_sha256?: string;
-    model_parameters_sha256: string; profile_sha256: string; tool_policy_sha256: string; system_prompt_sha256: string;
+    model_parameters_sha256: string;
+    profile_sha256: string;
+    tool_policy_sha256: string;
+    system_prompt_sha256: string;
     budget: { max_turns: number; max_duration_ms: number };
   };
   pack: { source: string; snapshot_uri: string; snapshot_sha256: string; index_sha256: string };
 };
 export type Condition = "empty-store" | "pack-installed";
 export type ScheduledRun = {
-  pair_id: string; task_id: string; repetition: number; condition: Condition; ordinal: number;
-  input_sha256: string; common_sha256: string;
+  pair_id: string;
+  task_id: string;
+  repetition: number;
+  condition: Condition;
+  ordinal: number;
+  input_sha256: string;
+  common_sha256: string;
 };
 
-const schema = JSON.parse(readFileSync(new URL("../../../../schemas/autonomous-pack-plan-v1.schema.json", import.meta.url), "utf8"));
+const schema = JSON.parse(
+  readFileSync(
+    new URL("../../../../schemas/autonomous-pack-plan-v1.schema.json", import.meta.url),
+    "utf8",
+  ),
+);
 const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
 
 /** Canonical JSON hashes are shared with the executor; keys sort recursively. */
 export function hashContract(value: unknown): string {
   const canonical = (item: unknown): string => {
-    if (item === null || typeof item === "string" || typeof item === "boolean" || (typeof item === "number" && Number.isFinite(item))) return JSON.stringify(item)!;
+    if (
+      item === null ||
+      typeof item === "string" ||
+      typeof item === "boolean" ||
+      (typeof item === "number" && Number.isFinite(item))
+    )
+      return JSON.stringify(item)!;
     if (Array.isArray(item)) return `[${item.map(canonical).join(",")}]`;
-    if (typeof item === "object" && item !== null && Object.getPrototypeOf(item) === Object.prototype) {
-      return `{${Object.entries(item).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, child]) => `${JSON.stringify(key)}:${canonical(child)}`).join(",")}}`;
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      Object.getPrototypeOf(item) === Object.prototype
+    ) {
+      return `{${Object.entries(item)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([key, child]) => `${JSON.stringify(key)}:${canonical(child)}`)
+        .join(",")}}`;
     }
     throw new Error("Cannot hash a non-JSON contract value");
   };
@@ -46,11 +75,12 @@ export function modelEndpointSha256(baseUrl: string): string {
   return createHash("sha256").update(modelEndpoint(baseUrl).href, "utf8").digest("hex");
 }
 
-
 export function assertPlan(value: unknown): asserts value is AutonomousPlan {
-  if (!validate(value)) throw new Error(`Invalid autonomous Pack plan: ${JSON.stringify(validate.errors)}`);
+  if (!validate(value))
+    throw new Error(`Invalid autonomous Pack plan: ${JSON.stringify(validate.errors)}`);
   const plan = value as AutonomousPlan;
-  if (new Set(plan.tasks.map(task => task.id)).size !== plan.tasks.length) throw new Error("Duplicate task id");
+  if (new Set(plan.tasks.map((task) => task.id)).size !== plan.tasks.length)
+    throw new Error("Duplicate task id");
 }
 
 /** Deterministic paired schedule, alternating order within each task and balancing odd repetitions globally. */
@@ -68,8 +98,19 @@ export function schedulePlan(plan: AutonomousPlan): ScheduledRun[] {
     for (let repetition = 0; repetition < plan.repetitions; repetition++) {
       const pair_id = hashContract([plan.id, task.id, repetition]);
       const emptyFirst = (first + taskIndex + repetition) % 2 === 0;
-      const order: Condition[] = emptyFirst ? ["empty-store", "pack-installed"] : ["pack-installed", "empty-store"];
-      for (const condition of order) runs.push({ pair_id, task_id: task.id, repetition, condition, ordinal: runs.length, input_sha256: task.input_sha256, common_sha256: common });
+      const order: Condition[] = emptyFirst
+        ? ["empty-store", "pack-installed"]
+        : ["pack-installed", "empty-store"];
+      for (const condition of order)
+        runs.push({
+          pair_id,
+          task_id: task.id,
+          repetition,
+          condition,
+          ordinal: runs.length,
+          input_sha256: task.input_sha256,
+          common_sha256: common,
+        });
     }
   });
   return runs;

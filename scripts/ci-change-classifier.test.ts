@@ -13,7 +13,11 @@ test("realistic calibration includes every evaluator and snapshot dependency", (
 });
 
 test("classifier changes run every path-gated validation", () => {
-  expect(classifyChangedPaths(["scripts/ci-change-classifier.ts"])).toEqual({ runner: true, formal: true, realistic: true });
+  expect(classifyChangedPaths(["scripts/ci-change-classifier.ts"])).toEqual({
+    runner: true,
+    formal: true,
+    realistic: true,
+  });
 });
 
 test("runner integration includes its harness and workflow orchestration", () => {
@@ -22,7 +26,11 @@ test("runner integration includes its harness and workflow orchestration", () =>
 });
 
 test("formal and realistic jobs remain off for unrelated documentation", () => {
-  expect(classifyChangedPaths(["docs/README.md"])).toEqual({ runner: false, formal: false, realistic: false });
+  expect(classifyChangedPaths(["docs/README.md"])).toEqual({
+    runner: false,
+    formal: false,
+    realistic: false,
+  });
 });
 
 test("formal container tracks runtime/pi lockfile rather than root dev dependencies", () => {

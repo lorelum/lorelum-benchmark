@@ -8,7 +8,9 @@ import { prepareRunWorkspace, type PreparedInputs } from "./runner-preparation";
 import { sha256SnapshotDirectory, snapshotPack } from "./snapshot";
 
 const roots: string[] = [];
-afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
+afterEach(async () => {
+  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+});
 
 test("snapshot preserves bytes, identifies changes and refuses to replace existing snapshots", async () => {
   const root = await mkdtemp(join(tmpdir(), "autonomous-pack-"));
@@ -63,15 +65,28 @@ test("equal starter digests produce writable workspaces with canonical modes wit
   await writeFile(task, "prompt");
   const starterSha256 = await sha256SnapshotDirectory(starters[0]);
   expect(await sha256SnapshotDirectory(starters[1])).toBe(starterSha256);
-  const inputSha = hashContract({ task_sha256: createHash("sha256").update("prompt").digest("hex"), starter_sha256: starterSha256 });
+  const inputSha = hashContract({
+    task_sha256: createHash("sha256").update("prompt").digest("hex"),
+    starter_sha256: starterSha256,
+  });
   const inputs: PreparedInputs = {
-    root, pack: "", tasks: new Map(starters.map((starter, index) => [
-      `task-${index}`, { task, starter, evaluator: "", starterSha256 },
-    ] as const)),
+    root,
+    pack: "",
+    tasks: new Map(
+      starters.map(
+        (starter, index) =>
+          [`task-${index}`, { task, starter, evaluator: "", starterSha256 }] as const,
+      ),
+    ),
     common: { environment: "", modelParameters: "", profile: "", toolPolicy: "", systemPrompt: "" },
     schedule: starters.map((_, ordinal) => ({
-      pair_id: "", task_id: `task-${ordinal}`, repetition: 0, condition: "empty-store" as const,
-      ordinal, input_sha256: inputSha, common_sha256: "",
+      pair_id: "",
+      task_id: `task-${ordinal}`,
+      repetition: 0,
+      condition: "empty-store" as const,
+      ordinal,
+      input_sha256: inputSha,
+      common_sha256: "",
     })),
     planSha256: "",
   };
@@ -80,13 +95,20 @@ test("equal starter digests produce writable workspaces with canonical modes wit
     expect(prompt).toBe("prompt");
     expect(await readFile(join(workspace, "nested", "file"), "utf8")).toBe("public");
     if (process.platform !== "win32") {
-      for (const path of [workspace, join(workspace, "nested"), join(workspace, "nested", "file"), join(workspace, "run")]) {
+      for (const path of [
+        workspace,
+        join(workspace, "nested"),
+        join(workspace, "nested", "file"),
+        join(workspace, "run"),
+      ]) {
         expect((await stat(path)).mode & 0o777).toBe(0o777);
       }
       expect((await stat(join(root, "workspaces"))).mode & 0o077).toBe(0);
       expect((await stat(starter)).mode & 0o777).toBe(index === 0 ? 0o700 : 0o755);
       expect((await stat(join(starter, "nested"))).mode & 0o777).toBe(index === 0 ? 0o700 : 0o755);
-      expect((await stat(join(starter, "nested", "file"))).mode & 0o777).toBe(index === 0 ? 0o600 : 0o755);
+      expect((await stat(join(starter, "nested", "file"))).mode & 0o777).toBe(
+        index === 0 ? 0o600 : 0o755,
+      );
       expect((await stat(join(starter, "run"))).mode & 0o777).toBe(index === 0 ? 0o700 : 0o600);
     }
     await writeFile(join(workspace, "nested", "file"), "modified");

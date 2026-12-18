@@ -75,7 +75,9 @@ async function main(): Promise<void> {
     "package.json Pi dependency",
   );
 
-  const runtimePackageJson = (await Bun.file(join(root, "runtime", "pi", "package.json")).json()) as {
+  const runtimePackageJson = (await Bun.file(
+    join(root, "runtime", "pi", "package.json"),
+  ).json()) as {
     engines?: Record<string, unknown>;
     dependencies?: Record<string, unknown>;
   };
@@ -107,7 +109,11 @@ async function main(): Promise<void> {
     assertEqual(environment.bun, EXPECTED_RUNTIME.bun, `${relativePath} bun`);
     assertEqual(environment.node, EXPECTED_RUNTIME.node, `${relativePath} node`);
     const agentRuntime = environment.agent_runtime as Record<string, unknown> | undefined;
-    assertEqual(agentRuntime?.version, EXPECTED_RUNTIME.pi, `${relativePath} agent_runtime.version`);
+    assertEqual(
+      agentRuntime?.version,
+      EXPECTED_RUNTIME.pi,
+      `${relativePath} agent_runtime.version`,
+    );
     const dependencies = environment.dependencies as Record<string, unknown> | undefined;
     assertEqual(
       dependencies?.package,
