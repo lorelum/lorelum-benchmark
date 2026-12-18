@@ -45,10 +45,10 @@ flowchart LR
   CondB --> Verifier
   Verifier --> Health["运行健康度（evaluated / failed / indeterminate）"]
   Verifier --> Semantic["语义硬门槛（pass / fail / not-run）"]
-  CondA -.-> Judge["可选 JudgeAgent 旁路评审（仅看公开 diff）"]
-  CondB -.-> Judge
-  Judge -.-> Quality["代码质量软信号（不翻转任务通过状态）"]
+  Verifier --> Quality["质量软信号（bench v2 默认 not-run）"]
 ```
+
+> **关于 `JudgeAgent`**：`src/benchmark/judge/` 是仓库级可选代码质量旁路评审能力（目前主要用于 Practice 注入与质量软信号轨道）；`bun run bench` v2 当前默认只运行功能 verifier，并将 `quality` 记为 `not-run`。
 
 ### 核心设计原则
 

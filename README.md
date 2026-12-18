@@ -45,10 +45,10 @@ flowchart LR
   CondB --> Verifier
   Verifier --> Health["Execution health (evaluated / failed / indeterminate)"]
   Verifier --> Semantic["Semantic gate (pass / fail / not-run)"]
-  CondA -.-> Judge["Optional JudgeAgent sidecar (public diff only)"]
-  CondB -.-> Judge
-  Judge -.-> Quality["Quality soft signal (never flips pass/fail)"]
+  Verifier --> Quality["Quality (not-run by default in bench v2)"]
 ```
+
+> **Note on `JudgeAgent`:** `src/benchmark/judge/` provides an optional repository-level soft-quality sidecar (currently used in the Practice injection / quality signal track). `bun run bench` v2 runs functional verification only and records `quality: not-run` by default.
 
 ### Core Design Principles
 

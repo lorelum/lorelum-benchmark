@@ -109,9 +109,9 @@ Used for versioned suite tracks such as `suites/realistic-react-skill-comparison
 
 1. Create `suites/<suite>/tasks/<task-slug>/v<version>/`.
 2. Place `task.yaml`, `task.md`, and `starter/` under `public/`.
-3. Place `evaluator/`, `oracle.yaml`, and the generated `snapshot.json` under `private/`.
+3. Place `evaluator/` and `oracle.yaml` under `private/`.
 4. Register the revision in `suites/<suite>/suite.yaml`.
-5. Run `bun run validate` and `bun run evaluate -- <suite> <task-slug>/v<version>`.
+5. Generate `private/snapshot.json` with `bun run snapshot`, then run `bun run validate` and `bun run evaluate -- <suite> <task-slug>/v<version>`.
 6. Only add run records after the task revision is frozen and authorized.
 
 For exploratory work before promotion to `suites/`, commit durable candidates under `incubator/`. Disposable one-off probes belong in the gitignored `scratch/` directory and must never be cited as benchmark evidence.
