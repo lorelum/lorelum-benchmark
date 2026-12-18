@@ -1,0 +1,69 @@
+name: Benchmark task or experiment proposal
+description: Propose a new coding task, suite revision, or controlled benchmark experiment
+title: "[task] "
+labels: ["benchmark-task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to propose a new benchmark task, suite revision, or experiment plan.
+        Contract-class changes (suites, tasks, schemas, evaluators, runners, treatments, environments, protocol, or records) require an Issue and a validated OpenSpec change before implementation. See `CONTRIBUTING.md` and `docs/CHANGE_WORKFLOW.md`.
+        You may write in English or Chinese.
+
+  - type: dropdown
+    id: track
+    attributes:
+      label: Benchmark track
+      options:
+        - Autonomous Pack comparison (`incubator/autonomous-pack/`, `bench` v2)
+        - Realistic React Skill comparison (`suites/realistic-react-skill-comparison/`)
+        - Practice injection / JudgeAgent diagnostic (`incubator/practice-injection/`)
+        - New track or cross-track infrastructure
+    validations:
+      required: true
+
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Engineering scenario and evaluation goal
+      description: What real-world coding problem does this task represent, what does it test, and why is it not a narrow synthetic rewrite of a single rule?
+    validations:
+      required: true
+
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Public/private boundary and outcome separation
+      description: |
+        Describe:
+        - What belongs in `public/` (`task.md`, `starter/`)
+        - What belongs in `private/` (functional semantic verifier, calibration solutions/mutations, optional quality signals)
+        - How functional correctness (`semantic`) stays independent from style preferences or soft quality signals
+    validations:
+      required: true
+
+  - type: textarea
+    id: calibration
+    attributes:
+      label: Calibration and verification plan
+      description: How will you verify the task and evaluator offline (e.g. reference solution, intentional defect mutations, `bench task inspect/calibrate`, `bun run validate`) without running unauthorized model calls?
+    validations:
+      required: true
+
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Scope boundaries and non-goals
+      description: Explicitly note what this issue does not cover (e.g. no official run records, no changes to frozen revisions).
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: This proposal does not modify any frozen task revision with recorded results.
+          required: true
+        - label: No API keys, secrets, or private Pack contents are included in this issue.
+          required: true

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Lorelum Discussions
+    url: https://github.com/lorelum/lorelum/discussions
+    about: Questions, general discussion, and ideas across the Lorelum ecosystem.
+  - name: Security Vulnerability Report
+    url: https://github.com/lorelum/lorelum-benchmark/security/advisories/new
+    about: Found a sandbox, credential, or isolation vulnerability? Report it privately.
+  - name: Contributing Guide
+    url: https://github.com/lorelum/lorelum-benchmark/blob/main/CONTRIBUTING.md
+    about: Learn how tasks, OpenSpec changes, and direct PRs work in this repository.
