@@ -61,24 +61,24 @@ Offline validation never calls external LLM APIs and does not need a `.env` file
 
 This repository uses two contribution lanes so small fixes stay lightweight while benchmark validity stays auditable.
 
-### Lane 1: Direct PR (Non-Contract Changes)
+### Lane 1: Direct Focused PR (Non-Contract Changes)
 
-You can open a focused PR directly from a feature branch (no Issue or OpenSpec required) when your change **does not** alter benchmark semantics, task/snapshot identity, run records, or conclusion interpretation:
+You can open a focused PR directly from a feature branch (no Issue or OpenSpec required) when your change **does not** alter benchmark evaluation semantics, isolation boundaries, shared schemas, formal task/snapshot identity, or official records:
 
 - Documentation, onboarding, README, or community template improvements
-- Non-contract bug fixes in validation, tooling, CI, or workflow scripts
+- CI, development tooling, validation, bug fixes, refactors, and non-frozen exploratory / `incubator/` candidate work that preserves shared contracts
 - Pure wording conflict cleanup in an existing `openspec/specs/` file that strictly follows an already-approved decision without changing scope or allowed behavior
 
-State the root cause (if fixing a defect), scope boundaries, and exact verification commands in your PR body.
+State the motivation, scope boundaries, and exact verification commands/results in your PR body.
 
-### Lane 2: Issue + OpenSpec + Plan (Benchmark Contract Changes)
+### Lane 2: OpenSpec-Aligned PR (Benchmark Contract Changes)
 
-Changes that add or modify **suites, tasks, schemas, evaluators, runners, treatments, environments, experiment protocols, or official run records** require spec-driven alignment via [OpenSpec](./openspec/) (`openspec/changes/` for active proposals, `openspec/specs/` for approved cross-change capabilities):
+Changes that add or modify **formal `suites/` tasks, shared `schemas/`, evaluator/outcome semantics, public/private isolation boundaries, core `runner` contracts, `treatments/`, `environments/`, experiment protocols, or official `results/records/`** require spec-driven alignment via [OpenSpec](./openspec/) (`openspec/changes/` for active proposals, `openspec/specs/` for approved cross-change capabilities):
 
-1. **GitHub Issue** — Open or confirm a single-scope issue stating the hypothesis/problem, boundaries, acceptance criteria, and verification plan (use the [task proposal](https://github.com/lorelum/lorelum-benchmark/issues/new?template=benchmark_task.yml) or [feature request](https://github.com/lorelum/lorelum-benchmark/issues/new?template=feature_request.yml) template).
-2. **OpenSpec Change & Initial PR** — Branch from latest `main` (`codex/<change-name>`, per [`docs/CHANGE_WORKFLOW.md`](./docs/CHANGE_WORKFLOW.md)), create and strictly validate `openspec/changes/<change-name>/` (`bun run validate:openspec`), and open the initial PR containing only the OpenSpec artifacts first.
-3. **Plan Confirmation** — Align on scope, expected outcomes, verification plan, and non-goals before writing implementation code.
-4. **Implementation & Dual Independent Review** — Continue committing implementation and verification on the same branch/PR. Before merging a contract PR, complete the two-round independent read-only review described in [`docs/PR_REVIEW.md`](./docs/PR_REVIEW.md).
+1. **GitHub Issue** — Open or link a single-scope issue stating the problem, boundaries, acceptance criteria, and verification plan (use the [task proposal](https://github.com/lorelum/lorelum-benchmark/issues/new?template=benchmark_task.yml) or [feature request](https://github.com/lorelum/lorelum-benchmark/issues/new?template=feature_request.yml) template).
+2. **OpenSpec Alignment** — Create and strictly validate `openspec/changes/<change-name>/` (`bun run validate:openspec`). When key boundaries or trade-offs are undecided, align on scope, expected outcomes, verification, and non-goals before coding.
+3. **Single Focused PR** — Keep OpenSpec artifacts, implementation, tests, and verification in one focused PR on the same branch (no mandatory empty-shell initial PR; mark the PR as **Draft** first if you want early design feedback).
+4. **Independent Review** — Before merging a contract PR, complete one thorough independent read-only review covering both benchmark validity/isolation and code quality as described in [`docs/PR_REVIEW.md`](./docs/PR_REVIEW.md).
 
 Read [`docs/CHANGE_WORKFLOW.md`](./docs/CHANGE_WORKFLOW.md) and [`AGENTS.md`](./AGENTS.md) before starting a Lane 2 change.
 

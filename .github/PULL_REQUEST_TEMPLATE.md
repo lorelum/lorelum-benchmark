@@ -5,8 +5,8 @@
 ## Related Issue and OpenSpec
 
 <!--
-- Benchmark contract changes (suites, tasks, schemas, evaluators, runners, treatments, environments, protocol, or records) MUST link a GitHub Issue and a validated `openspec/changes/<change-name>/`.
-- Non-contract docs, community infrastructure, or workflow/tooling fixes may use the direct PR exception (see `docs/CHANGE_WORKFLOW.md`): state the scope and why no contract semantics change.
+- Benchmark contract changes (formal `suites/` tasks, shared `schemas/`, evaluator/outcome semantics, public/private isolation boundaries, core `runner` contracts, `treatments/`, `environments/`, protocol, or official `results/records/`) MUST link a GitHub Issue and a validated `openspec/changes/<change-name>/`.
+- Non-contract docs, community infrastructure, CI/tooling, bug fixes, or non-frozen exploratory / `incubator/` work preserving shared contracts may open a direct focused PR (see `docs/CHANGE_WORKFLOW.md`).
 -->
 
 - Issue: <!-- e.g. Closes #123 / Refs #123 / N/A (direct PR exception: docs-only) -->
@@ -14,7 +14,8 @@
 
 ## Change Scope
 
-- [ ] Benchmark contract change (suite / task / schema / evaluator / runner / treatment / environment / protocol / record)
+- [ ] Benchmark contract change (formal `suites/` task / shared schema / evaluator or outcome semantics / core runner / treatment / environment / protocol / official record)
+- [ ] Non-frozen exploratory or `incubator/` candidate (preserves shared contracts)
 - [ ] Bug fix (non-contract)
 - [ ] Documentation / community infrastructure
 - [ ] CI / tooling / chore
@@ -41,7 +42,7 @@
 - [ ] No frozen task revisions or committed official records were modified in place
 - [ ] No API keys, tokens, `.env` files, `node_modules/`, run workspaces, logs, or unintended local artifacts are included
 - [ ] Affected README / maintainer documentation is updated, or no doc update is needed
-- [ ] For contract changes: OpenSpec strict validation passed, Plan confirmation recorded, and dual independent review (`docs/PR_REVIEW.md`) completed or scheduled before merge
+- [ ] For contract changes: OpenSpec strict validation passed and an independent read-only review (`docs/PR_REVIEW.md`) is completed or scheduled before merge
 - [ ] Re-read the saved GitHub PR title and body after creating/editing to verify Markdown formatting
 
 ## AI Assistance and Review

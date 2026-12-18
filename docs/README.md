@@ -34,8 +34,8 @@
 
 | 文档 | 类型与适用范围 | 不应被误读为 |
 | --- | --- | --- |
-| [`CHANGE_WORKFLOW.md`](CHANGE_WORKFLOW.md) | 只在 benchmark 变更/获准诊断时读取的 Issue、OpenSpec、分支、规划与验证步骤 | 不适用于纯文档导航浏览或可直接 PR 的非契约修复 |
-| [`PR_REVIEW.md`](PR_REVIEW.md) | 只在触及 benchmark contract 的 PR review 阶段读取的两轮独立审查准则 | review 可以顺带改动被审代码 |
+| [`CHANGE_WORKFLOW.md`](CHANGE_WORKFLOW.md) | 区分直接聚焦 PR 与需要 OpenSpec 对齐的契约变更流程 | 把非契约文档或小修复强行套进重流程 |
+| [`PR_REVIEW.md`](PR_REVIEW.md) | 触及 benchmark contract 时的独立只读审查指南（一次覆盖评测有效性与代码质量） | review 可以顺带改动被审代码 |
 | [`AGENT_GUIDANCE_MAINTENANCE.md`](AGENT_GUIDANCE_MAINTENANCE.md) | 仅在满足沉淀触发条件时评估如何处理 Agent 纠错与规则更新 | 每次用户纠正都要追加一条规则或日志 |
 | [`TASK_LIFECYCLE.md`](TASK_LIFECYCLE.md) | candidate、pilot、frozen、official、published、retired 的版本生命周期 | 任务语义或 evaluator 的唯一来源 |
 | [`WORKSPACE_LAYOUT.md`](WORKSPACE_LAYOUT.md) | 目录所有权和工作区概览；treatment 交付细节见 [`../treatments/README.md`](../treatments/README.md) | 私有 treatment 可以任意复制到 Agent 输入 |

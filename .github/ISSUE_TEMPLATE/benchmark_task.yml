@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Use this template to propose a new benchmark task, suite revision, or experiment plan.
-        Contract-class changes (suites, tasks, schemas, evaluators, runners, treatments, environments, protocol, or records) require an Issue and a validated OpenSpec change before implementation. See `CONTRIBUTING.md` and `docs/CHANGE_WORKFLOW.md`.
+        Contract-class changes (formal `suites/` tasks, shared `schemas/`, evaluator/outcome semantics, core `runner` contracts, `treatments/`, `environments/`, protocol, or official `results/records/`) require an Issue and a validated OpenSpec change. Non-frozen exploratory / `incubator/` work that preserves shared contracts may use a direct focused PR. See `CONTRIBUTING.md` and `docs/CHANGE_WORKFLOW.md`.
         You may write in English or Chinese.
 
   - type: dropdown
