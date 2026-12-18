@@ -99,7 +99,9 @@ export function buildDevToolingCommand(
 function main(): void {
   const [commandArg, ...extraArgs] = Bun.argv.slice(2);
   if (!commandArg || !isDevToolingCommand(commandArg)) {
-    console.error("Usage: bun run scripts/run-dev-tooling.ts <typecheck|lint|fmt|fmt:check> [args...]");
+    console.error(
+      "Usage: bun run scripts/run-dev-tooling.ts <typecheck|lint|fmt|fmt:check> [args...]",
+    );
     process.exit(2);
   }
 

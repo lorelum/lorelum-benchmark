@@ -12,12 +12,20 @@ export type TraceAuditV2 = TraceAudit & {
 
 // The extension returns the CLI envelope as a single Pi text content block.
 function envelope(result: unknown, command: "query" | "get"): JsonRecord | undefined {
-  if (!record(result) || !Array.isArray(result.content) || result.content.length !== 1) return undefined;
+  if (!record(result) || !Array.isArray(result.content) || result.content.length !== 1)
+    return undefined;
   const block = result.content[0];
   if (!record(block) || block.type !== "text" || typeof block.text !== "string") return undefined;
   try {
     const parsed: unknown = JSON.parse(block.text);
-    if (!record(parsed) || parsed.protocolVersion !== 2 || typeof parsed.toolVersion !== "string" || parsed.command !== command || typeof parsed.ok !== "boolean") return undefined;
+    if (
+      !record(parsed) ||
+      parsed.protocolVersion !== 2 ||
+      typeof parsed.toolVersion !== "string" ||
+      parsed.command !== command ||
+      typeof parsed.ok !== "boolean"
+    )
+      return undefined;
     return parsed;
   } catch {
     return undefined;
@@ -29,22 +37,57 @@ function callStatus(tool: LoreCall["tool"], event: JsonRecord): LoreCall["status
   if (event.isError !== false) return "indeterminate";
   const value = envelope(event.result, tool === "lore_query" ? "query" : "get");
   if (!value) return "indeterminate";
-  if (!record(event.result) || !record(event.result.details) || typeof event.result.details.exitCode !== "number") return "indeterminate";
+  if (
+    !record(event.result) ||
+    !record(event.result.details) ||
+    typeof event.result.details.exitCode !== "number"
+  )
+    return "indeterminate";
   if (value.ok === false) return event.result.details.exitCode === 0 ? "indeterminate" : "failed";
   if (event.result.details.exitCode !== 0 || !record(value.data)) return "indeterminate";
   if (tool === "lore_get") {
-    return record(value.data.practice) && typeof value.data.practice.id === "string" &&
-      typeof value.data.contentDigest === "string" && Array.isArray(value.data.sources) ? "success" : "indeterminate";
+    return record(value.data.practice) &&
+      typeof value.data.practice.id === "string" &&
+      typeof value.data.contentDigest === "string" &&
+      Array.isArray(value.data.sources)
+      ? "success"
+      : "indeterminate";
   }
-  if (value.data.state === "preparing" || value.data.state === "indexing" || value.data.mode !== "semantic" || value.data.coverage !== "complete" || !Array.isArray(value.data.results)) return "indeterminate";
-  if (value.data.results.some((item) => !record(item) || typeof item.practiceId !== "string" || !item.practiceId || typeof item.contentDigest !== "string" || !item.contentDigest)) return "indeterminate";
+  if (
+    value.data.state === "preparing" ||
+    value.data.state === "indexing" ||
+    value.data.mode !== "semantic" ||
+    value.data.coverage !== "complete" ||
+    !Array.isArray(value.data.results)
+  )
+    return "indeterminate";
+  if (
+    value.data.results.some(
+      (item) =>
+        !record(item) ||
+        typeof item.practiceId !== "string" ||
+        !item.practiceId ||
+        typeof item.contentDigest !== "string" ||
+        !item.contentDigest,
+    )
+  )
+    return "indeterminate";
   return value.data.results.length === 0 ? "empty" : "success";
 }
 
 const eventTypes: Record<string, true> = {
-  session: true, agent_start: true, agent_end: true, agent_settled: true, turn_start: true, turn_end: true,
-  message_start: true, message_update: true, message_end: true,
-  tool_execution_start: true, tool_execution_update: true, tool_execution_end: true
+  session: true,
+  agent_start: true,
+  agent_end: true,
+  agent_settled: true,
+  turn_start: true,
+  turn_end: true,
+  message_start: true,
+  message_update: true,
+  message_end: true,
+  tool_execution_start: true,
+  tool_execution_update: true,
+  tool_execution_end: true,
 };
 
 /** Audit one Pi --mode json stdout stream. Event indices are one-based JSONL line numbers. */
@@ -62,13 +105,25 @@ export function auditTrace(stdout: string): TraceAuditV2 {
     if (!line.trim()) continue;
     const eventIndex = index + 1;
     let event: unknown;
-    try { event = JSON.parse(line); } catch { errors.push(`Invalid JSON at line ${eventIndex}`); continue; }
-    if (!record(event)) { errors.push(`Invalid event at line ${eventIndex}`); continue; }
-    if (event.schema_version === "pi-run-result/v2") {
-      if (phase !== "ended" || event.status !== "completed") errors.push(`Invalid run result at line ${eventIndex}`);
+    try {
+      event = JSON.parse(line);
+    } catch {
+      errors.push(`Invalid JSON at line ${eventIndex}`);
       continue;
     }
-    if (typeof event.type !== "string" || !Object.hasOwn(eventTypes, event.type)) { errors.push(`Unknown event at line ${eventIndex}`); continue; }
+    if (!record(event)) {
+      errors.push(`Invalid event at line ${eventIndex}`);
+      continue;
+    }
+    if (event.schema_version === "pi-run-result/v2") {
+      if (phase !== "ended" || event.status !== "completed")
+        errors.push(`Invalid run result at line ${eventIndex}`);
+      continue;
+    }
+    if (typeof event.type !== "string" || !Object.hasOwn(eventTypes, event.type)) {
+      errors.push(`Unknown event at line ${eventIndex}`);
+      continue;
+    }
     if (event.type === "session") {
       if (phase !== "before") errors.push(`Unexpected session at line ${eventIndex}`);
       else phase = "session";
@@ -80,41 +135,81 @@ export function auditTrace(stdout: string): TraceAuditV2 {
       continue;
     }
     if (event.type === "agent_end") {
-      if (!Array.isArray(event.messages)) errors.push(`Missing agent messages at line ${eventIndex}`);
-      const assistants = Array.isArray(event.messages) ? event.messages.filter(message => record(message) && message.role === "assistant") : [];
+      if (!Array.isArray(event.messages))
+        errors.push(`Missing agent messages at line ${eventIndex}`);
+      const assistants = Array.isArray(event.messages)
+        ? event.messages.filter((message) => record(message) && message.role === "assistant")
+        : [];
       const finalAssistant = assistants.at(-1);
-      if (!record(finalAssistant) || finalAssistant.stopReason !== "stop") errors.push(`Missing completed assistant response at line ${eventIndex}`);
-      if (Array.isArray(event.messages)) for (const message of event.messages) {
-        if (!record(message) || message.role !== "assistant") continue;
-        if (message.stopReason === "error" || message.stopReason === "aborted" || message.stopReason === "length") errors.push(`Assistant did not complete at line ${eventIndex}`);
-        if (Array.isArray(message.content)) for (const part of message.content) {
-          if (!record(part) || part.type !== "toolCall") continue;
-          if (typeof part.id !== "string" || !part.id || typeof part.name !== "string" || !part.name || (announced.has(part.id) && announced.get(part.id) !== part.name)) {
-            errors.push(`Invalid announced tool call at line ${eventIndex}`);
-          } else announced.set(part.id, part.name);
+      if (!record(finalAssistant) || finalAssistant.stopReason !== "stop")
+        errors.push(`Missing completed assistant response at line ${eventIndex}`);
+      if (Array.isArray(event.messages))
+        for (const message of event.messages) {
+          if (!record(message) || message.role !== "assistant") continue;
+          if (
+            message.stopReason === "error" ||
+            message.stopReason === "aborted" ||
+            message.stopReason === "length"
+          )
+            errors.push(`Assistant did not complete at line ${eventIndex}`);
+          if (Array.isArray(message.content))
+            for (const part of message.content) {
+              if (!record(part) || part.type !== "toolCall") continue;
+              if (
+                typeof part.id !== "string" ||
+                !part.id ||
+                typeof part.name !== "string" ||
+                !part.name ||
+                (announced.has(part.id) && announced.get(part.id) !== part.name)
+              ) {
+                errors.push(`Invalid announced tool call at line ${eventIndex}`);
+              } else announced.set(part.id, part.name);
+            }
         }
-      }
       if (phase !== "running") errors.push(`Unexpected agent_end at line ${eventIndex}`);
       else phase = "ended";
       continue;
     }
     if (event.type === "agent_settled") {
-      if (phase !== "ended" || settled || event.aborted !== false) errors.push(`Invalid agent_settled at line ${eventIndex}`);
+      if (phase !== "ended" || settled || event.aborted !== false)
+        errors.push(`Invalid agent_settled at line ${eventIndex}`);
       else settled = true;
       continue;
     }
     if (phase !== "running") errors.push(`Event outside agent run at line ${eventIndex}`);
-    if (event.type === "message_end" && record(event.message) && event.message.role === "assistant") {
-      if (event.message.stopReason === "error" || event.message.stopReason === "aborted" || event.message.stopReason === "length") errors.push(`Assistant did not complete at line ${eventIndex}`);
-      if (Array.isArray(event.message.content)) for (const part of event.message.content) {
-        if (!record(part) || part.type !== "toolCall") continue;
-        if (typeof part.id !== "string" || !part.id || typeof part.name !== "string" || !part.name || announced.has(part.id)) {
-          errors.push(`Invalid announced tool call at line ${eventIndex}`);
-        } else announced.set(part.id, part.name);
-      }
+    if (
+      event.type === "message_end" &&
+      record(event.message) &&
+      event.message.role === "assistant"
+    ) {
+      if (
+        event.message.stopReason === "error" ||
+        event.message.stopReason === "aborted" ||
+        event.message.stopReason === "length"
+      )
+        errors.push(`Assistant did not complete at line ${eventIndex}`);
+      if (Array.isArray(event.message.content))
+        for (const part of event.message.content) {
+          if (!record(part) || part.type !== "toolCall") continue;
+          if (
+            typeof part.id !== "string" ||
+            !part.id ||
+            typeof part.name !== "string" ||
+            !part.name ||
+            announced.has(part.id)
+          ) {
+            errors.push(`Invalid announced tool call at line ${eventIndex}`);
+          } else announced.set(part.id, part.name);
+        }
     }
     if (event.type === "tool_execution_start") {
-      if (typeof event.toolCallId !== "string" || !event.toolCallId || typeof event.toolName !== "string" || !event.toolName || seen.has(event.toolCallId)) {
+      if (
+        typeof event.toolCallId !== "string" ||
+        !event.toolCallId ||
+        typeof event.toolName !== "string" ||
+        !event.toolName ||
+        seen.has(event.toolCallId)
+      ) {
         errors.push(`Invalid tool start at line ${eventIndex}`);
         continue;
       }
@@ -124,16 +219,28 @@ export function auditTrace(stdout: string): TraceAuditV2 {
       }
       let call: LoreCall | undefined;
       if (event.toolName === "lore_query" || event.toolName === "lore_get") {
-        call = { tool: event.toolName, id: event.toolCallId, start_event: eventIndex, end_event: null, args: event.args ?? null, result: null, status: "indeterminate" };
+        call = {
+          tool: event.toolName,
+          id: event.toolCallId,
+          start_event: eventIndex,
+          end_event: null,
+          args: event.args ?? null,
+          result: null,
+          status: "indeterminate",
+        };
         calls.push(call);
       }
       starts.set(event.toolCallId, { name: event.toolName, call });
     } else if (event.type === "tool_execution_update") {
       const start = typeof event.toolCallId === "string" ? starts.get(event.toolCallId) : undefined;
-      if (!start || event.toolName !== start.name) errors.push(`Unmatched tool update at line ${eventIndex}`);
+      if (!start || event.toolName !== start.name)
+        errors.push(`Unmatched tool update at line ${eventIndex}`);
     } else if (event.type === "tool_execution_end") {
       const start = typeof event.toolCallId === "string" ? starts.get(event.toolCallId) : undefined;
-      if (!start || event.toolName !== start.name) { errors.push(`Unmatched tool end at line ${eventIndex}`); continue; }
+      if (!start || event.toolName !== start.name) {
+        errors.push(`Unmatched tool end at line ${eventIndex}`);
+        continue;
+      }
       starts.delete(event.toolCallId as string);
       if (start.call) {
         start.call.end_event = eventIndex;

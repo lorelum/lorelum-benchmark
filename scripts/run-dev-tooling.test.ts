@@ -53,7 +53,11 @@ describe("dev tooling runner", () => {
     expect(typecheck.args).toEqual(["--project", join(root, "tsconfig.json"), "--noEmit"]);
 
     const lint = buildDevToolingCommand(root, "lint", [], "linux");
-    expect(lint.args).toEqual(["--config", join(root, ".oxlintrc.json"), ...ACTIVE_TOOLING_TARGETS]);
+    expect(lint.args).toEqual([
+      "--config",
+      join(root, ".oxlintrc.json"),
+      ...ACTIVE_TOOLING_TARGETS,
+    ]);
 
     const quietLint = buildDevToolingCommand(root, "lint", ["--quiet"], "linux");
     expect(quietLint.args).toEqual([
