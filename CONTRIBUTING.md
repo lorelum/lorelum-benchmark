@@ -40,7 +40,7 @@ cd lorelum-benchmark
 bun install --frozen-lockfile
 
 # Required fast validation (matches CI workspace & openspec-governance jobs)
-bun run check:runtime
+bun run check:runtime          # If your local Node differs from 26.13.0, use `-- --manifest-only` for docs/contract checks
 bun run validate
 bun run test:contracts:core
 bun run validate:openspec
@@ -73,7 +73,7 @@ State the root cause (if fixing a defect), scope boundaries, and exact verificat
 
 ### Lane 2: Issue + OpenSpec + Plan (Benchmark Contract Changes)
 
-Changes that add or modify **suites, tasks, schemas, evaluators, runners, treatments, environments, experiment protocols, or official run records** require:
+Changes that add or modify **suites, tasks, schemas, evaluators, runners, treatments, environments, experiment protocols, or official run records** require spec-driven alignment via [OpenSpec](./openspec/) (`openspec/changes/` for active proposals, `openspec/specs/` for approved cross-change capabilities):
 
 1. **GitHub Issue** — Open or confirm a single-scope issue stating the hypothesis/problem, boundaries, acceptance criteria, and verification plan (use the [task proposal](https://github.com/lorelum/lorelum-benchmark/issues/new?template=benchmark_task.yml) or [feature request](https://github.com/lorelum/lorelum-benchmark/issues/new?template=feature_request.yml) template).
 2. **OpenSpec Change & Initial PR** — Branch from latest `main` (`codex/<change-name>`, per [`docs/CHANGE_WORKFLOW.md`](./docs/CHANGE_WORKFLOW.md)), create and strictly validate `openspec/changes/<change-name>/` (`bun run validate:openspec`), and open the initial PR containing only the OpenSpec artifacts first.
@@ -96,7 +96,7 @@ Recommended if you want to test whether an AI agent benefits from Lorelum Knowle
    - `private/candidate.yaml` — conforms to [`schemas/coding-task-v1.schema.json`](./schemas/coding-task-v1.schema.json).
    - `private/evaluator/contract.json` + driver — conforms to [`schemas/coding-verifier-v1.schema.json`](./schemas/coding-verifier-v1.schema.json) and communicates via JSON Lines across isolated containers.
    - `private/calibration/expectations.json` — conforms to [`schemas/coding-calibration-v1.schema.json`](./schemas/coding-calibration-v1.schema.json) with at least a sound solution and intentional functional defect mutations.
-3. Validate offline:
+3. Validate offline (pass an absolute path; on Windows PowerShell use forward slashes, e.g. `E:/.../incubator/autonomous-pack/<task-id>`):
    ```sh
    bun --no-env-file run bench task inspect "$PWD/incubator/autonomous-pack/<task-id>"
    bun run validate
