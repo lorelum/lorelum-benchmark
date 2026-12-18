@@ -29,7 +29,7 @@ body:
     id: contract-impact
     attributes:
       label: Does this change a benchmark contract?
-      description: Contract changes (suites, tasks, schemas, evaluators, runners, treatments, environments, protocol, or records) require an OpenSpec change before implementation.
+      description: Contract changes (formal `suites/` tasks, shared `schemas/`, evaluator/outcome semantics, core `runner` contracts, `treatments/`, `environments/`, protocol, or official `results/records/`) require a validated OpenSpec change. Non-contract tooling, docs, and non-frozen exploratory work can use a direct focused PR.
       options:
         - Yes — touches a benchmark contract (needs OpenSpec)
         - No — docs, onboarding, or non-contract tooling improvement

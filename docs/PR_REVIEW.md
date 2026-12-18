@@ -1,6 +1,6 @@
 # PR Review 规范
 
-本文件是根 [`AGENTS.md`](../AGENTS.md) 链接的审查指南，适用于触及 **benchmark contract**（正式 `suites/` 任务、共享 `schemas/`、`evaluator`、`runner` 核心契约、`treatment`、`environment`、实验协议或 `results/records/`）的 PR。纯文档、社区设施、开发工具链或非契约修复可豁免此门禁，但在 PR 正文中需说明范围。
+本文件是根 [`AGENTS.md`](../AGENTS.md) 链接的审查指南，适用于触及 **benchmark contract**（正式 `suites/` 任务、共享 `schemas/`、评测语义 `evaluator` / `outcome`、公开/私有隔离边界、核心 `runner` 契约、`treatment`、`environment`、实验协议或正式 `results/records/`）的 PR。纯文档、社区设施、开发工具链、非契约修复及不改变共享契约的非冻结探索 / `incubator/` 候选可豁免此门禁，但在 PR 正文中需说明范围。
 
 ## 独立只读审查原则
 

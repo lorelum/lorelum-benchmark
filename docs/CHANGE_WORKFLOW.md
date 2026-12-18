@@ -9,7 +9,7 @@
 以下改动**不改变评测语义、隔离边界、任务/快照身份、schema 或正式运行记录**，可直接从最新 `main` 拉功能分支提交单一主题 PR：
 
 - 文档、新手指南、社区基础设施（`README`、`CONTRIBUTING`、模板等）优化；
-- CI、开发工具链、校验脚本、非契约 bug 修复与内部重构；
+- CI、开发工具链、校验脚本、非契约 bug 修复、内部重构，以及不改变共享契约的非冻结探索 / `incubator/` 候选代码；
 - 仅按既有已批准决定消除 `openspec/specs/` 文字冲突且不改变适用范围的修正。
 
 PR 正文需写清改动动机、范围边界与实际执行的验证命令和结果。
@@ -18,14 +18,14 @@ PR 正文需写清改动动机、范围边界与实际执行的验证命令和�
 
 以下改动直接影响 benchmark 可复现性、公平性或跨轨道契约：
 
-- 新增或修改正式 `suites/` 任务、共享 `schemas/`、评测语义（`evaluator` / `outcome`）、`runner` 核心执行契约、`treatment`、`environment`、实验协议或正式 `results/records/`。
+- 新增或修改正式 `suites/` 任务、共享 `schemas/`、评测语义（`evaluator` / `outcome`）、公开/私有隔离边界、核心 `runner` 契约、`treatment`、`environment`、实验协议或正式 `results/records/`。
 
 执行步骤：
 
 1. **确认关联 Issue**：优先复用已有 Issue；若尚无，先创建一张只收敛单一问题、边界、验收口径与验证要求的 Issue。
 2. **编写并校验 OpenSpec**：在 `openspec/changes/<change-name>/` 撰写 `proposal.md`、`design.md`、必要的 `specs/` delta 与 `tasks.md`，并运行 `bun run validate:openspec` 确保 strict 通过。
 3. **编码前对齐未决点**：若范围、预期效果、隔离边界或评测口径仍有未决决策，编码前向需求方清晰展示改动范围、预期效果、验证方式与非目标并获确认；已明确的决定直接推进，不制造额外仪式。
-4. **单一聚焦 PR 交付**：OpenSpec、代码实现、验证与 `tasks.md` 勾选统一在**同一个功能分支和同一个 PR** 中推进，不拆分为“空壳 OpenSpec PR + 独立实现 PR”；需要提前征求设计意见时，可将 PR 先标记为 **Draft**，设计敲定后继续追加提交。
+4. **单一聚焦 PR 交付**：OpenSpec、代码实现、验证与 `tasks.md` 勾选统一在**同一个功能分支和同一个 PR** 中推进，不拆分为“空壳 OpenSpec PR + 独立实现 PR”；需要提前征求设计意见时，可将 PR 先标记为 **Draft**，设计敲定后继续追加提交。`tasks.md` 仍有未完成项且未正式放弃归档前不得提前合并；合并后发现的新契约范围须单开独立 OpenSpec change。
 5. **验证与独立审查**：按改动面运行对应验证命令（`check:runtime`、`validate`、`test:contracts:core` / `test:contracts:runner`、`validate:openspec`），并在合并前完成 [`docs/PR_REVIEW.md`](PR_REVIEW.md) 所述的独立只读审查。
 
 ## 二、Stable Spec 纪律（防止规范膨胀）

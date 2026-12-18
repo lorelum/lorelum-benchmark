@@ -8,11 +8,11 @@
 
 ### Requirement: 契约变更先关联单一范围 Issue 并保持单一聚焦 PR
 
-MUST：凡新增或实质修改正式 `suites/` 任务、共享 `schemas/`、评测语义（`evaluator` / `outcome`）、`runner` 核心契约、`treatment`、`environment`、实验协议或正式 `results/records/` 的变更，MUST 关联一张单一范围的 GitHub Issue，并在 `openspec/changes/<change-name>/` 通过 `openspec validate --strict` 校验。
+MUST：凡新增或实质修改正式 `suites/` 任务、共享 `schemas/`、评测语义（`evaluator` / `outcome`）、公开/私有隔离边界、核心 `runner` 契约、`treatment`、`environment`、实验协议或正式 `results/records/` 的变更，MUST 关联一张单一范围的 GitHub Issue，并在 `openspec/changes/<change-name>/` 通过 `openspec validate --strict` 校验。
 
-OpenSpec artifacts、代码实现、验证记录与 `tasks.md` 勾选 MUST 在同一个功能分支与同一个聚焦 PR 内交付，不得拆分为互相割裂的设计 PR 与实现 PR。不强制先提交空壳初始 PR；需要提前对齐设计时可将同一 PR 先标为 Draft。
+OpenSpec artifacts、代码实现、验证记录与 `tasks.md` 勾选 MUST 在同一个功能分支与同一个聚焦 PR 内交付，不得拆分为互相割裂的设计 PR 与实现 PR。不强制先提交空壳初始 PR；需要提前对齐设计时可将同一 PR 先标为 Draft。PR 在 `tasks.md` 仍有未完成项且未正式放弃归档前 MUST NOT 提前合并；合并后发现的新契约范围 MUST 使用独立 OpenSpec change。
 
-纯文档、社区设施、开发工具链、CI 维护及不改变既有契约的 bug 修复与内部重构，允许直接提交聚焦 PR，无需创建 Issue 或 OpenSpec change。
+纯文档、社区设施、开发工具链、CI 维护、不改变既有契约的 bug 修复与内部重构，以及不改变共享契约的非冻结探索 / `incubator/` 候选代码，允许直接提交聚焦 PR，无需创建 Issue 或 OpenSpec change。
 
 #### Scenario: 发起 benchmark 契约变更
 - **WHEN** 维护者需要修改共享 schema、评测语义、核心 runner 契约或正式任务版本
