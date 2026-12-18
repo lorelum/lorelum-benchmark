@@ -1,0 +1,83 @@
+name: Bug report
+description: Report a defect in runners, evaluators, schemas, validation, or docs
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please search existing issues first to avoid duplicates.
+        You may write in English or Chinese.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Briefly describe the task, observed failure, and impact so someone outside your session can understand it.
+      placeholder: "Running `bun run validate` on Windows failed with ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command, branch/commit, and relevant starting state.
+      placeholder: |
+        1. `bun install --frozen-lockfile`
+        2. `bun run ...`
+        3. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen instead, including the expected failure or recovery behavior?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Autonomous Pack benchmark (`bench` / v2)
+        - Suite / task fixture (`suites/` or `incubator/`)
+        - Pi runner / sandbox / Docker
+        - Evaluator / JudgeAgent / outcome contract
+        - Validation / snapshot / schemas / CI
+        - Documentation / onboarding
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Bun version, Node version, and Docker version (if relevant).
+      placeholder: "Ubuntu 24.04 / Bun 1.4.4 / Node 26.13.0 / Docker 27.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Paste relevant error output or command trace. Remove secrets and local private paths.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: disclosure
+    attributes:
+      label: Public disclosure review
+      options:
+        - label: I removed API keys, tokens, cookies, signed URLs, private Pack contents, and other secrets.
+          required: true
+        - label: I searched existing issues and this is not a duplicate.
+          required: true

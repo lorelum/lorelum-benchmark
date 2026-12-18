@@ -1,34 +1,151 @@
-# 贡献 Benchmark 任务夹具
+# Contributing to Lorelum Benchmark
 
-## 开始前：仓库级流程
+Thank you for your interest in contributing to **Lorelum Benchmark**! This guide covers local setup, contribution workflows, task authoring paths, and repository rules.
 
-开始任务夹具工作前，先按根 [`AGENTS.md`](AGENTS.md) 判断本次变更适用的 Issue、OpenSpec、PR 和
-Plan 前置流程，并用 [`docs/README.md`](docs/README.md) 选择适用的维护指南。本指南以下步骤只描述
-通过相应门禁后的夹具实施，不替代这些流程。不改变 benchmark 契约的流程或文档修复，按
-`AGENTS.md` 的直接 PR 规则处理。
+> **Using an AI coding assistant (Codex, Claude Code, Cursor, Antigravity, etc.)?**
+> Read [`AGENTS.md`](./AGENTS.md) as well. `CONTRIBUTING.md` is the entry guide for human contributors; `AGENTS.md` carries the repository-level execution and safety gates for agents.
 
-## 新增任务版本
+## Table of Contents
 
-1. 创建 `suites/<suite>/tasks/<task-slug>/v<version>/`。
-2. 将题面、元数据和 starter 仓库放入 `public/`。
-3. 将 evaluator 和 `oracle.yaml` 放入 `private/`。
-4. 在 suite manifest 中登记该版本，然后运行 `bun run validate`，并通过
-   `bun run evaluate -- <suite> <task-slug>/v<version>` 运行评测器。
-5. 仅在任务版本冻结后添加运行记录。
+- [Code of Conduct](#code-of-conduct)
+- [Development Environment](#development-environment)
+- [Which Workflow Applies?](#which-workflow-applies)
+- [Contributing a Coding Task](#contributing-a-coding-task)
+- [Freeze, Revision, and Retirement Rules](#freeze-revision-and-retirement-rules)
+- [Results, Artifacts, and Secrets](#results-artifacts-and-secrets)
+- [Pull Request Expectations](#pull-request-expectations)
+- [AI-Assisted Contributions](#ai-assisted-contributions)
+- [Security](#security)
 
-对于大规模探索批次，在选定前将可长期维护的候选提交到 `incubator/`。被忽略的
-`scratch/` 只可存放可丢弃的一次性探针；它们不能支撑 benchmark 结论。
+## Code of Conduct
 
-## 冻结与修订
+Everyone participating in this repository is expected to follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
-任务一旦已有运行记录，其题面、starter、evaluator、oracle 映射、运行环境和固定的
-evaluator 版本均不可修改。正确性变更必须创建 `v<version + 1>` 并新增 suite
-manifest 条目。退休版本应在 suite manifest 中标记，同时在原路径保留已提交源码和
-快照，以便显式复测。详见 `docs/TASK_LIFECYCLE.md`。
+## Development Environment
 
-## 结果与产物
+### Prerequisites
 
-将小型、非敏感的运行记录提交到 `results/records/`，每个 `run_id` 对应一个 JSON
-文件。日志、patch 和复制的工作区应存放在 `artifacts/` 或外部存储，并在运行记录中
-引用其校验和或 URI。正式运行还必须具备
-`schemas/run-manifest.schema.json` 所描述的不可变 manifest。上述生成文件不得提交。
+Pinned tool versions verified by CI (`.github/workflows/validate.yml`) and `bun run check:runtime`:
+
+- **Bun `1.4.4`**
+- **Node.js `26.13.0`**
+- **Git**
+- **Docker** (optional for doc/schema changes; required for containerized Autonomous Pack calibration/runs and Pi sandbox checks)
+
+### Setup and Offline Verification
+
+```sh
+git clone https://github.com/lorelum/lorelum-benchmark.git
+cd lorelum-benchmark
+bun install --frozen-lockfile
+
+# Required fast validation (matches CI workspace & openspec-governance jobs)
+bun run check:runtime          # If your local Node differs from 26.13.0, use `-- --manifest-only` for docs/contract checks
+bun run validate
+bun run test:contracts:core
+bun run validate:openspec
+```
+
+Additional commands depending on what you changed:
+
+| Command | When to run |
+| --- | --- |
+| `bun run test:contracts:runner` | Changes to runners, evaluators, schemas, environments, policies, or treatments. |
+| `bun run test:realistic-repo` | Changes to `suites/realistic-react-skill-comparison/` or its evaluator/kernel. Requires Playwright Chromium (`bunx playwright@1.61.1 install --with-deps chromium`). |
+| `bun --no-env-file run bench task inspect <abs-task-dir>` | Inspecting an Autonomous Pack v2 task under `incubator/autonomous-pack/`. |
+| `bun run evaluate -- <suite> <task-slug>/v<version>` | Running a suite task's private evaluator locally. |
+
+Offline validation never calls external LLM APIs and does not need a `.env` file.
+
+## Which Workflow Applies?
+
+This repository uses two contribution lanes so small fixes stay lightweight while benchmark validity stays auditable.
+
+### Lane 1: Direct PR (Non-Contract Changes)
+
+You can open a focused PR directly from a feature branch (no Issue or OpenSpec required) when your change **does not** alter benchmark semantics, task/snapshot identity, run records, or conclusion interpretation:
+
+- Documentation, onboarding, README, or community template improvements
+- Non-contract bug fixes in validation, tooling, CI, or workflow scripts
+- Pure wording conflict cleanup in an existing `openspec/specs/` file that strictly follows an already-approved decision without changing scope or allowed behavior
+
+State the root cause (if fixing a defect), scope boundaries, and exact verification commands in your PR body.
+
+### Lane 2: Issue + OpenSpec + Plan (Benchmark Contract Changes)
+
+Changes that add or modify **suites, tasks, schemas, evaluators, runners, treatments, environments, experiment protocols, or official run records** require spec-driven alignment via [OpenSpec](./openspec/) (`openspec/changes/` for active proposals, `openspec/specs/` for approved cross-change capabilities):
+
+1. **GitHub Issue** — Open or confirm a single-scope issue stating the hypothesis/problem, boundaries, acceptance criteria, and verification plan (use the [task proposal](https://github.com/lorelum/lorelum-benchmark/issues/new?template=benchmark_task.yml) or [feature request](https://github.com/lorelum/lorelum-benchmark/issues/new?template=feature_request.yml) template).
+2. **OpenSpec Change & Initial PR** — Branch from latest `main` (`codex/<change-name>`, per [`docs/CHANGE_WORKFLOW.md`](./docs/CHANGE_WORKFLOW.md)), create and strictly validate `openspec/changes/<change-name>/` (`bun run validate:openspec`), and open the initial PR containing only the OpenSpec artifacts first.
+3. **Plan Confirmation** — Align on scope, expected outcomes, verification plan, and non-goals before writing implementation code.
+4. **Implementation & Dual Independent Review** — Continue committing implementation and verification on the same branch/PR. Before merging a contract PR, complete the two-round independent read-only review described in [`docs/PR_REVIEW.md`](./docs/PR_REVIEW.md).
+
+Read [`docs/CHANGE_WORKFLOW.md`](./docs/CHANGE_WORKFLOW.md) and [`AGENTS.md`](./AGENTS.md) before starting a Lane 2 change.
+
+## Contributing a Coding Task
+
+Two main task formats are active in this repository:
+
+### Option A: Autonomous Pack v2 Task (`incubator/autonomous-pack/`)
+
+Recommended if you want to test whether an AI agent benefits from Lorelum Knowledge Packs on realistic Node.js, Python, or other containerized coding tasks.
+
+1. Review the quick walkthrough in [`docs/EVALUATE_YOUR_PACK.md`](./docs/EVALUATE_YOUR_PACK.md) and the full operational/verifier spec in [`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md), alongside reference tasks [`config-migration-v2`](./incubator/autonomous-pack/config-migration-v2/) or [`csv-import-v3`](./incubator/autonomous-pack/csv-import-v3/).
+2. Create `incubator/autonomous-pack/<task-id>/` with:
+   - `public/task.md` and `public/starter/` — everything the agent sees (real-world task description, no hints about hidden tests or specific Practice titles).
+   - `private/candidate.yaml` — conforms to [`schemas/coding-task-v1.schema.json`](./schemas/coding-task-v1.schema.json).
+   - `private/evaluator/contract.json` + driver — conforms to [`schemas/coding-verifier-v1.schema.json`](./schemas/coding-verifier-v1.schema.json) and communicates via JSON Lines across isolated containers.
+   - `private/calibration/expectations.json` — conforms to [`schemas/coding-calibration-v1.schema.json`](./schemas/coding-calibration-v1.schema.json) with at least a sound solution and intentional functional defect mutations.
+3. Validate offline (pass an absolute path; on Windows PowerShell use forward slashes, e.g. `E:/.../incubator/autonomous-pack/<task-id>`):
+   ```sh
+   bun --no-env-file run bench task inspect "$PWD/incubator/autonomous-pack/<task-id>"
+   bun run validate
+   ```
+   When your environment image is built, run `bun --no-env-file run bench task calibrate ...` to verify reference and defect expectations offline.
+
+### Option B: Formal Suite Task Revision (`suites/<suite>/tasks/`)
+
+Used for versioned suite tracks such as `suites/realistic-react-skill-comparison/`.
+
+1. Create `suites/<suite>/tasks/<task-slug>/v<version>/`.
+2. Place `task.yaml`, `task.md`, and `starter/` under `public/`.
+3. Place `evaluator/` and `oracle.yaml` under `private/`.
+4. Register the revision in `suites/<suite>/suite.yaml`.
+5. Generate `private/snapshot.json` with `bun run snapshot`, then run `bun run validate` and `bun run evaluate -- <suite> <task-slug>/v<version>`.
+6. Only add run records after the task revision is frozen and authorized.
+
+For exploratory work before promotion to `suites/`, commit durable candidates under `incubator/`. Disposable one-off probes belong in the gitignored `scratch/` directory and must never be cited as benchmark evidence.
+
+## Freeze, Revision, and Retirement Rules
+
+- **Never modify a frozen revision in place.** Once a task revision has recorded results, its prompt, starter, evaluator, oracle mapping, environment, and pinned evaluator helper version are immutable.
+- **Create `v<N+1>` for fixes.** Add a new version directory and register it in the suite manifest instead of editing `v<N>`.
+- **Retire in place.** Retired revisions are removed from `default_active_task_set` in `suite.yaml` while keeping their committed source and snapshot at the original path so historical runs remain replayable.
+- **Version shared evaluator helpers.** Never rewrite a helper version under `src/benchmark/` used by a frozen task; create a new version directory instead.
+
+See [`docs/TASK_LIFECYCLE.md`](./docs/TASK_LIFECYCLE.md) for the full lifecycle (`candidate -> pilot -> frozen -> official -> published -> retired`).
+
+## Results, Artifacts, and Secrets
+
+- **Official records** belong in `results/records/` (one small, non-sensitive JSON file per `run_id`) backed by an immutable `schemas/run-manifest.schema.json` manifest.
+- **Never commit** `node_modules/`, `.env`, `.run-workspaces/`, `artifacts/`, `scratch/`, logs, traces, generated diffs, private Pack snapshots, or unredacted handoff bundles.
+- **Never run unauthorized external LLM calls** or present pilot runs as official benchmark conclusions.
+
+## Pull Request Expectations
+
+- Keep each PR focused on a single declared scope.
+- Fill out [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md), including the exact verification commands and actual results (never summarize as "tested locally").
+- For collaborator-facing issues, PR titles/bodies, and review discussions, Chinese is the default convention in this repository unless English is requested; technical terms, file paths, commands, and identifiers remain verbatim.
+- After creating or editing an issue or PR on GitHub, re-read the saved Markdown to ensure headings, lists, and code blocks rendered cleanly.
+
+## AI-Assisted Contributions
+
+AI-assisted PRs are welcome and held to the same verification and review bar as human-written contributions:
+
+- Disclose AI assistance and summarize how review findings were handled in the PR template.
+- Ensure every claimed command and test was actually executed on the final commit.
+- Respect all repository gates in [`AGENTS.md`](./AGENTS.md).
+
+## Security
+
+Do not report security or isolation vulnerabilities in public issues or PRs. Follow [`SECURITY.md`](./SECURITY.md) for private disclosure.
