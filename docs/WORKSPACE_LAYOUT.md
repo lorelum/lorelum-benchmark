@@ -23,6 +23,7 @@ src/benchmark/                核心校验器、快照、evaluator、JudgeAgent�
 cases/                        升级到 suite 前的可复用任务素材
 treatments/                   版本化 benchmark 条件（baseline、pinned skill、Practice）
 environments/                 版本化 runtime、依赖锁与容器/沙箱声明
+runtime/pi/                   沙箱容器专用的最小运行依赖清单与锁文件（与根目录开发依赖解耦）
 experiments/                  已提交的正式实验计划（当前为空占位）
 incubator/                    已提交的候选任务，不属于默认 suite
   autonomous-pack/            自主 Pack v2 编码任务候选（如 config-migration-v2、csv-import-v3）

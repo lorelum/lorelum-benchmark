@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install --yes --no-install-recommends ca-certifica
     test -x /opt/lorelum/lore && test -x /opt/lorelum/native/linux-x64/lore-model && ln -s /opt/lorelum/lore /usr/local/bin/lore
 
 WORKDIR /opt/autonomous-pack
-COPY package.json bun.lock ./
+COPY runtime/pi/package.json runtime/pi/bun.lock ./
 RUN bun install --frozen-lockfile && ln -s /opt/autonomous-pack/node_modules/.bin/pi /usr/local/bin/pi && \
     test "$(bun --version)" = "1.4.4" && test "$(node --version)" = "v26.13.0" && test "$(pi --version)" = "1.5.0"
 COPY src/benchmark/fs.ts /opt/autonomous-pack/src/benchmark/fs.ts

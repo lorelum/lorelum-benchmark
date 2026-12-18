@@ -114,7 +114,7 @@ bun run validate
 bun run test:contracts:core
 ```
 
-> **Different local Node.js version?** If you are on another Node version (for example Node 22) and only checking docs or offline contracts, run `bun run check:runtime -- --manifest-only` instead of the full host runtime check; `validate` and `test:contracts:core` run directly on Bun.
+> **Different local Node.js version?** Default `bun run check:runtime` verifies manifests, `runtime/pi/bun.lock`, Bun, and Pi, and prints a non-fatal warning if your local Node differs from `26.13.0` (CI enforces exact `26.13.0` via `-- --strict-host`).
 
 ### 2. Inspect an Autonomous Pack v2 task (offline)
 
@@ -132,6 +132,7 @@ bun --no-env-file run bench task inspect "$((Get-Location).Path -replace '\\','/
 
 | Command | What it checks |
 | --- | --- |
+| `bun run typecheck` / `bun run lint` / `bun run fmt:check` | Runs strict TypeScript checks, `oxlint`, and `oxfmt` on active harness code (`scripts/`, `src/benchmark/autonomous-pack/`), excluding frozen fixtures. |
 | `bun run test:contracts` | Runs both core contracts (`test:contracts:core`) and runner contract suites (`test:contracts:runner`). |
 | `bun run test:realistic-repo` | Offline calibration of the `realistic-react-skill-comparison` Next.js App Router tasks (requires Playwright Chromium). |
 | `bun run validate:openspec` | Strict validation of all OpenSpec specs (`openspec/specs/`) and active change proposals (`openspec/changes/`). |
@@ -149,6 +150,7 @@ src/benchmark/   Validators, snapshot tools, evaluators, JudgeAgent, outcome con
 schemas/         Machine-readable JSON Schemas for tasks, plans, verifiers, and run records
 treatments/      Versioned experimental conditions (baseline, pinned skills, Practice treatments)
 environments/    Versioned runtime, lockfile, and container/sandbox manifests
+runtime/pi/      Minimal sandbox runtime manifest/lockfile copied into Docker images (decoupled from root dev tools)
 openspec/        Spec-driven contracts: approved capabilities (specs/) and change proposals (changes/)
 docs/            Maintainer guides, protocols, and reading map (start at docs/README.md)
 results/records/ Immutable committed official run records (empty until official runs are approved)

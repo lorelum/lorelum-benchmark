@@ -114,7 +114,7 @@ bun run validate
 bun run test:contracts:core
 ```
 
-> **本机 Node 版本不是 `26.13.0`？** 如果只是改文档或跑离线契约校验（例如本机是 Node 22），可以先用 `bun run check:runtime -- --manifest-only` 校验声明一致性，再继续运行 `validate` 与 `test:contracts:core`（均基于 Bun 执行）。
+> **本机 Node 版本不是 `26.13.0`？** 默认的 `bun run check:runtime` 会严格校验 manifest、`runtime/pi/bun.lock` 与 Bun/Pi 版本；如果仅本机 Node 版本不同（例如 Node 22），只会输出提示警告而不阻断开发（CI 通过 `-- --strict-host` 强校验精确版本）。
 
 ### 2. 离线检查一个自主 Pack v2 任务
 
@@ -132,6 +132,7 @@ bun --no-env-file run bench task inspect "$((Get-Location).Path -replace '\\','/
 
 | 命令 | 作用 |
 | --- | --- |
+| `bun run typecheck` / `bun run lint` / `bun run fmt:check` | 对活跃代码范围（`scripts/`、`src/benchmark/autonomous-pack/`）运行 TypeScript 严格检查、`oxlint` 与 `oxfmt` 校验，排除冻结任务夹具。 |
 | `bun run test:contracts` | 依次运行核心契约测试（`test:contracts:core`）与 runner 契约测试（`test:contracts:runner`）。 |
 | `bun run test:realistic-repo` | 离线校准 `realistic-react-skill-comparison` 的 Next.js App Router 任务（需安装 Playwright Chromium）。 |
 | `bun run validate:openspec` | 对所有 OpenSpec 稳定规范（`openspec/specs/`）与活动变更提案（`openspec/changes/`）执行 strict 校验。 |
@@ -149,6 +150,7 @@ src/benchmark/   校验器、快照工具、evaluator、JudgeAgent、outcome 契
 schemas/         任务、实验计划、verifier 与运行记录的 JSON Schema 契约
 treatments/      版本化的实验条件（baseline、固定 Skill、Practice 交付）
 environments/    版本化的运行时、依赖锁与容器/沙箱环境声明
+runtime/pi/      供沙箱容器镜像使用的最小运行依赖锁（与根目录开发工具解耦）
 openspec/        规格驱动契约：经评审的稳定能力（specs/）与活动变更提案（changes/）
 docs/            维护者指南、实验协议与文档导航（建议从 docs/README.md 入手）
 results/records/ 已提交的不可变正式运行记录（正式运行获批前保持为空）

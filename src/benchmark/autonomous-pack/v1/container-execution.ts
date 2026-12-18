@@ -281,34 +281,39 @@ export async function executeContainerRun(o: ContainerExecutionOptions): Promise
       if (proxyError && result.status === "completed") { result.status = "failed"; error = proxyError; }
     }
     for (const p of processes) if (p.child.exitCode === null) p.child.kill();
-    for (const name of containers.reverse()) {
-      try {
-        if (await command(["inspect", "--format", '{{index .Config.Labels "lorelum.execution"}}', name]) !== suffix) throw Error("resource ownership mismatch");
-        await command(["rm", "-f", name]);
-      } catch { cleanupFailed = true; }
-    }
-    for (const name of networks.reverse()) {
-      try {
-        if (await command(["network", "inspect", "--format", '{{index .Labels "lorelum.execution"}}', name]) !== suffix) throw Error("resource ownership mismatch");
-        await command(["network", "rm", name]);
-      } catch { cleanupFailed = true; }
-    }
-    // A timed-out Docker create can still finish in the daemon after the client
-    // exits. Discover owned resources by this run's unique label as well as by
-    // the names already returned; an empty snapshot is not a future guarantee.
-    for (const kind of ["container", "network"] as const) {
-      try {
-        const list = kind === "container" ? ["ps", "-aq", "--no-trunc", "--filter", `label=lorelum.execution=${suffix}`] : ["network", "ls", "-q", "--no-trunc", "--filter", `label=lorelum.execution=${suffix}`];
-        const found = await command(list, 10_000);
-        for (const id of found ? found.split(/\s+/) : []) {
-          if (!/^[a-f0-9]{64}$/.test(id)) throw Error("invalid owned resource identity");
-          const inspect = kind === "container" ? ["inspect", "--format", '{{index .Config.Labels "lorelum.execution"}}', id] : ["network", "inspect", "--format", '{{index .Labels "lorelum.execution"}}', id];
-          if (await command(inspect, 10_000) !== suffix) throw Error("resource ownership mismatch");
-          await command(kind === "container" ? ["rm", "-f", id] : ["network", "rm", id], 10_000);
-        }
-        if (await command(list, 10_000)) throw Error("owned resources remain");
-      } catch { cleanupFailed = true; }
-    }
+    const cleanupOwnedResources = async (): Promise<boolean> => {
+      let failed = false;
+      for (const name of containers.reverse()) {
+        try {
+          if (await command(["inspect", "--format", '{{index .Config.Labels "lorelum.execution"}}', name]) !== suffix) throw Error("resource ownership mismatch");
+          await command(["rm", "-f", name]);
+        } catch { failed = true; }
+      }
+      for (const name of networks.reverse()) {
+        try {
+          if (await command(["network", "inspect", "--format", '{{index .Labels "lorelum.execution"}}', name]) !== suffix) throw Error("resource ownership mismatch");
+          await command(["network", "rm", name]);
+        } catch { failed = true; }
+      }
+      // A timed-out Docker create can still finish in the daemon after the client
+      // exits. Discover owned resources by this run's unique label as well as by
+      // the names already returned; an empty snapshot is not a future guarantee.
+      for (const kind of ["container", "network"] as const) {
+        try {
+          const list = kind === "container" ? ["ps", "-aq", "--no-trunc", "--filter", `label=lorelum.execution=${suffix}`] : ["network", "ls", "-q", "--no-trunc", "--filter", `label=lorelum.execution=${suffix}`];
+          const found = await command(list, 10_000);
+          for (const id of found ? found.split(/\s+/) : []) {
+            if (!/^[a-f0-9]{64}$/.test(id)) throw Error("invalid owned resource identity");
+            const inspect = kind === "container" ? ["inspect", "--format", '{{index .Config.Labels "lorelum.execution"}}', id] : ["network", "inspect", "--format", '{{index .Labels "lorelum.execution"}}', id];
+            if (await command(inspect, 10_000) !== suffix) throw Error("resource ownership mismatch");
+            await command(kind === "container" ? ["rm", "-f", id] : ["network", "rm", id], 10_000);
+          }
+          if (await command(list, 10_000)) throw Error("owned resources remain");
+        } catch { failed = true; }
+      }
+      return failed;
+    };
+    if (await cleanupOwnedResources()) cleanupFailed = true;
     if (artifactRoot && artifactOwned) {
       try { await rm(join(artifactRoot, "mount-inputs"), { recursive: true, force: true }); } catch { cleanupFailed = true; }
     }

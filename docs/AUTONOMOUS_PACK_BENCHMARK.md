@@ -47,7 +47,7 @@ bun --no-env-file run bench task calibrate /absolute/path/to/csv-import-v3 "$IMA
 
 ```sh
 bun install --frozen-lockfile
-tar -cf - Dockerfile.autonomous-pack package.json bun.lock environments/autonomous-pack/v1/entrypoint.sh src/benchmark/fs.ts src/benchmark/autonomous-pack/v1/snapshot.ts src/benchmark/autonomous-pack/v1/index-prepare.ts src/benchmark/autonomous-pack/v1/index-archive.ts src/benchmark/autonomous-pack/v1/index-restore.ts src/benchmark/autonomous-pack/v1/agent-bootstrap.ts src/benchmark/autonomous-pack/v1/lore-extension.ts |
+tar -cf - Dockerfile.autonomous-pack runtime/pi/package.json runtime/pi/bun.lock environments/autonomous-pack/v1/entrypoint.sh src/benchmark/fs.ts src/benchmark/autonomous-pack/v1/snapshot.ts src/benchmark/autonomous-pack/v1/index-prepare.ts src/benchmark/autonomous-pack/v1/index-archive.ts src/benchmark/autonomous-pack/v1/index-restore.ts src/benchmark/autonomous-pack/v1/agent-bootstrap.ts src/benchmark/autonomous-pack/v1/lore-extension.ts |
   docker build --platform linux/amd64 -f Dockerfile.autonomous-pack -t lorelum-autonomous-pack:v1 -
 docker image inspect --format '{{.Id}}' lorelum-autonomous-pack:v1
 ```
@@ -74,7 +74,7 @@ docker image inspect --format '{{.Id}}' lorelum-autonomous-pack:node-python
 docker image inspect --format '{{.Id}}' lorelum-autonomous-pack-proxy:v1
 ```
 
-示例环境 [`environment.yaml`](../environments/autonomous-pack/v2/environment.yaml) 声明 Node 26.13.0 和 Python 3.13.5。Dockerfile 固定 Python 软件包版本，但上游 apt 仓库及其他系统包可能变化；实际计划绑定最终镜像 ID，完整复现仍需保留或受控分发该不可变镜像。更换 embedding profile、模型或运行时，须提供与实际设置一致的版本化环境 manifest 和镜像，不要沿用不匹配的示例声明。
+示例环境 [`environment.yaml`](../environments/autonomous-pack/v3/environment.yaml) 声明 Node 26.13.0 和 Python 3.13.5，并绑定独立的 `runtime/pi/bun.lock`。Dockerfile 固定 Python 软件包版本，但上游 apt 仓库及其他系统包可能变化；实际计划绑定最终镜像 ID，完整复现仍需保留或受控分发该不可变镜像。更换 embedding profile、模型或运行时，须提供与实际设置一致的版本化环境 manifest 和镜像，不要沿用不匹配的示例声明。
 
 排查网络问题时，可选用 `bun --no-env-file run environments/autonomous-pack/v1/egress-preflight.ts '<Agent镜像完整ID>' '<代理镜像完整ID>'`；它使用合成凭据、本地 HTTPS 服务、`openssl` 和 Docker，不是 pilot 的额外运行门槛。每次 pilot 仍核对该次容器拓扑；配置观察不能证明完整网络隔离或上游不会回显凭据。代理的请求数量上限与两组的轮次上限相同，不是 token 或费用上限。
 
@@ -154,7 +154,7 @@ You are a coding agent. Complete the user task using the available tools. Lore i
   "id": "comparison-001",
   "tasks": ["/absolute/path/to/config-migration-v2", "/absolute/path/to/csv-import-v3"],
   "packSource": "/absolute/path/to/actual-pack",
-  "environment": "/absolute/path/to/environments/autonomous-pack/v2/environment.yaml",
+  "environment": "/absolute/path/to/environments/autonomous-pack/v3/environment.yaml",
   "agentImage": "sha256:<complete-agent-image-id>",
   "proxyImage": "sha256:<complete-proxy-image-id>",
   "modelParameters": "/absolute/path/to/model.json",

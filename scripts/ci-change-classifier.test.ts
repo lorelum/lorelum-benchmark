@@ -24,3 +24,10 @@ test("runner integration includes its harness and workflow orchestration", () =>
 test("formal and realistic jobs remain off for unrelated documentation", () => {
   expect(classifyChangedPaths(["docs/README.md"])).toEqual({ runner: false, formal: false, realistic: false });
 });
+
+test("formal container tracks runtime/pi lockfile rather than root dev dependencies", () => {
+  expect(classifyChangedPaths(["package.json"]).formal).toBe(false);
+  expect(classifyChangedPaths(["bun.lock"]).formal).toBe(false);
+  expect(classifyChangedPaths(["runtime/pi/package.json"]).formal).toBe(true);
+  expect(classifyChangedPaths(["runtime/pi/bun.lock"]).formal).toBe(true);
+});
