@@ -41,7 +41,7 @@
 - [ ] No frozen task revisions or committed official records were modified in place
 - [ ] No API keys, tokens, `.env` files, `node_modules/`, run workspaces, logs, or unintended local artifacts are included
 - [ ] Affected README / maintainer documentation is updated, or no doc update is needed
-- [ ] For contract changes: OpenSpec strict validation passed, Plan confirmation recorded, and dual independent review (`docs/PR_REVIEW.md`) completed or scheduled before merge
+- [ ] For contract changes: OpenSpec strict validation passed and an independent read-only review (`docs/PR_REVIEW.md`) is completed or scheduled before merge
 - [ ] Re-read the saved GitHub PR title and body after creating/editing to verify Markdown formatting
 
 ## AI Assistance and Review

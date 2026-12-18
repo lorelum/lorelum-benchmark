@@ -1,49 +1,40 @@
-# OpenSpec 与 PR 工作流
+# 变更与 PR 工作流
 
-本文件是根 `AGENTS.md` 所链接的详细工作流；只在处理 benchmark contract、OpenSpec change、PR 边界或获准本地诊断时按需读取。它细化执行步骤，不覆盖用户明确目标或适用的 stable spec/schema。
-- 修复现有 runner、validation、流程或文档缺陷，且不改变评测语义、candidate/snapshot
-  身份、record 或结论解释的改动，可直接在独立分支提交 PR，不需要先创建 issue 或 OpenSpec
-  change；PR 正文必须说明根因、修复边界与验证方式。stable spec 若只是按既有已批准 Issue/PR
-  消除文字冲突、且不改变适用范围或允许行为，也适用此例外：引用原有依据，并说明该 requirement
-  仍为何跨任务成立。若目标语义未被既有决定明确，或需改变稳定契约的适用范围/允许行为，则另走
-  Issue + OpenSpec，不得以“文档修复”规避。
-- 用户明确授权的本地测试、诊断或 smoke 可以直接执行，不需要单独授权 issue；仍不得创建
-  正式 record、升级 suite revision，或把测试结果当作正式结论。OpenSpec strict、
-  public/private 泄露审计与生命周期门禁继续约束正式运行。
-- 对 suite、任务、schema、evaluator、runner、treatment、environment、实验协议或记录的
-  新增与修改，必须先确认已有可追溯 GitHub issue；没有时先创建一个只收敛单一问题、边界、
-  依赖、验收口径与验证要求的 issue。
-- issue 创建或确认后，必须在 `openspec/changes/<change-name>/` 创建并严格验证 OpenSpec
-  change，并在 proposal 与 PR 正文中引用 issue 编号。
-- 每个 PR 必须保持单一声明范围。涉及 suite、任务、schema、evaluator、runner、treatment、
-  environment、实验协议或 record 的改动，其每个提交与最终 diff 都必须能追溯到关联 issue 和
-  OpenSpec；不触及这些契约的小型流程或文档修正可直接创建 PR，但 PR 正文必须说明范围。发现
-  无关改动时，必须从当前 PR 移除并以独立分支和 PR 交付；范围不清时暂停并向需求方澄清。
-- 在开始实现前，必须从最新主线创建 `codex/<change-name>` 分支并创建一个仅包含 OpenSpec
-  artifacts 和必要流程约束的 PR；该初始 PR 不得包含候选 fixture、任务、runner、模型运行或
-  结果记录。
-- 此后的实现、验证、任务清单勾选和修订必须持续提交到该同一分支和同一 PR。不得为同一
-  change 另开实现 PR、迁移到另一分支，或拆分其证据链。未完成或未归档的 change 不得关闭
-  或合并其初始 PR；关闭或合并后发现的新范围必须创建独立 OpenSpec change。
-- OpenSpec strict validation 通过且初始 PR 创建后、开始任何非 OpenSpec 的实施前，必须进入
-  Plan mode（当前客户端不支持时，明确标出等效规划阶段），向需求方展示本次改动范围、预期
-  效果、验证方式和非目标，并获得明确确认；实施中若需实质改变已确认的范围或预期效果，必须
-  重新规划并确认。规划必须记录当前 change 实际适用、且会改变题面、oracle、对照、评测、
-  treatment、environment 或结论解释的决定。
-- 未由当前 change 或 experiment 明确声明的领域方法条件不是实施门禁，也不要求填写不适用
-  说明；当前 change 已声明的领域方法必须在其 design 中记录并按对应领域契约执行。规划回答
-  必须写回 issue 与 OpenSpec design/tasks，再开始实现。信息不足时必须暂停并询问，不得自行假设。
-- 用户明确的目标、范围或非目标与 Issue、OpenSpec 或历史材料不一致时，必须显式指出差异；
-  不得默认为已有 artifact 的表述改写用户目标或扩大范围。若当前请求已澄清该差异，不重复追问；
-  否则只询问会实质改变方案的未决点。需要 Issue/OpenSpec 的变更，应先同步关联记录再实施；
-  适用直接 PR 例外的流程或文档修复，按其 PR 规则记录范围与验证。
-- 当 change 新增或实质修改 `openspec/specs/` 中的 stable capability 时，Plan 与 PR 必须说明每条
-  requirement 为什么脱离当前 Issue、candidate、任务、模型、profile、目录、版本与一次实验
-  结论后仍成立；无法说明的决定必须留在当前 change 的 design/tasks 或具体 fixture contract，
-  不得作为 stable spec delta 归档。纯文字纠错适用直接 PR 例外时，无需单独 Plan，但 PR 仍须说明其跨任务适用性。
-- 实现按 `tasks.md` 的依赖顺序推进。完成每项任务后立即勾选；触及 suite、任务、schema 或
-  benchmark 代码时运行 `bun run validate`，并在 PR 中保留验证证据和未执行原因。
-  `bun run test:contracts` 按 core、runner 顺序运行；snapshot CLI 集成测试逐项使用 30 秒
-  上限，以覆盖共享负载下的文件系统及子进程操作，其他测试不因此延长超时。
-- OpenSpec 的 strict validation、public/private 泄露审计及生命周期门禁未通过前，不得执行
-  模型调用、创建正式 record，或将 candidate 升级为 suite revision。
+本文件是根 [`AGENTS.md`](../AGENTS.md) 链接的协作工作流指南，用于明确哪些改动可以直接提 PR、哪些契约变更需要 OpenSpec 对齐，以及验证与边界要求。
+
+## 一、两类变更路径
+
+### 1. 直接聚焦 PR（无需 Issue / OpenSpec）
+
+以下改动**不改变评测语义、隔离边界、任务/快照身份、schema 或正式运行记录**，可直接从最新 `main` 拉功能分支提交单一主题 PR：
+
+- 文档、新手指南、社区基础设施（`README`、`CONTRIBUTING`、模板等）优化；
+- CI、开发工具链、校验脚本、非契约 bug 修复与内部重构；
+- 仅按既有已批准决定消除 `openspec/specs/` 文字冲突且不改变适用范围的修正。
+
+PR 正文需写清改动动机、范围边界与实际执行的验证命令和结果。
+
+### 2. 需要 OpenSpec 对齐的契约变更
+
+以下改动直接影响 benchmark 可复现性、公平性或跨轨道契约：
+
+- 新增或修改正式 `suites/` 任务、共享 `schemas/`、评测语义（`evaluator` / `outcome`）、`runner` 核心执行契约、`treatment`、`environment`、实验协议或正式 `results/records/`。
+
+执行步骤：
+
+1. **确认关联 Issue**：优先复用已有 Issue；若尚无，先创建一张只收敛单一问题、边界、验收口径与验证要求的 Issue。
+2. **编写并校验 OpenSpec**：在 `openspec/changes/<change-name>/` 撰写 `proposal.md`、`design.md`、必要的 `specs/` delta 与 `tasks.md`，并运行 `bun run validate:openspec` 确保 strict 通过。
+3. **编码前对齐未决点**：若范围、预期效果、隔离边界或评测口径仍有未决决策，编码前向需求方清晰展示改动范围、预期效果、验证方式与非目标并获确认；已明确的决定直接推进，不制造额外仪式。
+4. **单一聚焦 PR 交付**：OpenSpec、代码实现、验证与 `tasks.md` 勾选统一在**同一个功能分支和同一个 PR** 中推进，不拆分为“空壳 OpenSpec PR + 独立实现 PR”；需要提前征求设计意见时，可将 PR 先标记为 **Draft**，设计敲定后继续追加提交。
+5. **验证与独立审查**：按改动面运行对应验证命令（`check:runtime`、`validate`、`test:contracts:core` / `test:contracts:runner`、`validate:openspec`），并在合并前完成 [`docs/PR_REVIEW.md`](PR_REVIEW.md) 所述的独立只读审查。
+
+## 二、Stable Spec 纪律（防止规范膨胀）
+
+- `openspec/specs/` 只承载**脱离单个 Issue、candidate、任务、模型、profile 或单次实验后仍然成立**的跨仓库稳定契约。
+- 仅适用于某次实验、单个 candidate 或特定任务版本的决定，留在对应 change 的 `design.md` / `tasks.md` 或该任务的 `private/` 契约中，不得沉淀为 `openspec/specs/` 的全局规范。
+- 新增或修改 `openspec/specs/` 时，须填写清晰的 `## Purpose`（由 `bun run check:openspec-purpose` 自动校验），并在 PR 中简要说明该能力为何跨任务成立。
+
+## 三、本地诊断与模型调用边界
+
+- 用户明确授权的本地测试、离线校准、诊断或 smoke 可直接执行，无需另建 Issue；但不得创建正式 `results/records/`、不得修改已冻结版本，也不得把诊断结果当作正式 benchmark 结论。
+- 涉及真实外部大模型 API 调用、正式 record 创建或 candidate 升级为正式 suite revision 时，必须先通过 `bun run validate`、public/private 隔离检查与相应授权门禁。
