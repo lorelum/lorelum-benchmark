@@ -82,11 +82,12 @@ For multi-file React / Next.js tasks, browse [`suites/realistic-react-skill-comp
 
 ## Benchmark Tracks
 
-| Track | Question it studies | Location | Key guide |
-| --- | --- | --- | --- |
-| **Autonomous Pack (`v2`, `bench`)** | Does an installed Knowledge Pack help when the agent autonomously decides whether to query `lore`? Paired `empty-store` vs `pack-installed` runs across Node.js / Python tasks. | [`incubator/autonomous-pack/`](./incubator/autonomous-pack/)<br>[`src/benchmark/autonomous-pack/`](./src/benchmark/autonomous-pack/) | [Autonomous Pack Guide](./docs/AUTONOMOUS_PACK_BENCHMARK.md) |
-| **Realistic React Skill Comparison** | Does a pinned Vercel React Skill (labeled `G1` in protocol docs) improve outcomes over baseline (`G0`) on multi-file Next.js App Router tasks? Currently 3 active pilot revisions (`workspace-dashboard-rsc-v2`, `team-directory-rsc-payload-v3`, `workspace-invitation-reconciliation-v2`). | [`suites/realistic-react-skill-comparison/`](./suites/realistic-react-skill-comparison/) | [Benchmark Protocol](./docs/BENCHMARK_PROTOCOL.md)<br>[Pi Runner](./docs/PI_RUNNER.md) |
-| **Practice Injection & Quality Signals** | How do targeted Practices (`practice-card`, `project-convention/v1`, or Pack-sourced retrieval treatments) affect engineering quality measured via calibrated probes and optional `JudgeAgent` sidecar reports? | [`incubator/practice-injection/`](./incubator/practice-injection/)<br>[`src/benchmark/judge/`](./src/benchmark/judge/) | [Practice Benchmark Guide](./docs/PRACTICE_BENCHMARK_GUIDE.md) |
+| Track | Status | Question it studies | Location | Key guide |
+| --- | --- | --- | --- | --- |
+| **Autonomous Pack (`v2`, `bench`)** | **Active primary focus** | Does an installed Knowledge Pack help when the agent autonomously decides whether to query `lore`? Paired `empty-store` vs `pack-installed` runs across Node.js / Python tasks. | [`incubator/autonomous-pack/`](./incubator/autonomous-pack/)<br>[`src/benchmark/autonomous-pack/`](./src/benchmark/autonomous-pack/) | [Quick Guide (EN)](./docs/EVALUATE_YOUR_PACK.md)<br>[Full Handbook (ZH)](./docs/AUTONOMOUS_PACK_BENCHMARK.md) |
+| **Realistic React Skill Comparison** | Maintained pilot | Does a pinned Vercel React Skill (labeled `G1` in protocol docs) improve outcomes over baseline (`G0`) on multi-file Next.js App Router tasks? Currently 3 active pilot revisions (`workspace-dashboard-rsc-v2`, `team-directory-rsc-payload-v3`, `workspace-invitation-reconciliation-v2`). | [`suites/realistic-react-skill-comparison/`](./suites/realistic-react-skill-comparison/) | [Benchmark Protocol](./docs/BENCHMARK_PROTOCOL.md)<br>[Pi Runner](./docs/PI_RUNNER.md) |
+| **Practice Injection & Quality Signals** | Diagnostic / research | How do targeted Practices (`practice-card`, `project-convention/v1`, or Pack-sourced retrieval treatments) affect engineering quality measured via calibrated probes and optional `JudgeAgent` sidecar reports? | [`incubator/practice-injection/`](./incubator/practice-injection/)<br>[`src/benchmark/judge/`](./src/benchmark/judge/) | [Practice Benchmark Guide](./docs/PRACTICE_BENCHMARK_GUIDE.md) |
+| **Legacy React Skill Comparison** | Retired (replay only) | Earlier single-area React fixtures, kept in place for historical replay. | [`suites/react-skill-comparison/`](./suites/react-skill-comparison/) | [Task Lifecycle](./docs/TASK_LIFECYCLE.md) |
 
 ## Quickstart
 
@@ -161,7 +162,8 @@ For full directory ownership and isolation rules, see [`docs/WORKSPACE_LAYOUT.md
 
 - **New contributors**: Start with [`CONTRIBUTING.md`](./CONTRIBUTING.md) (and [`AGENTS.md`](./AGENTS.md) if working with an AI coding assistant).
 - **Maintainer index**: [`docs/README.md`](./docs/README.md) maps every protocol, runner, lifecycle, and workflow guide to its exact scope.
-- **Autonomous Pack v2**: [`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md) — task authoring, Docker image builds, index preparation, paired runs, and handoff bundles.
+- **Evaluate your own Pack (EN)**: [`docs/EVALUATE_YOUR_PACK.md`](./docs/EVALUATE_YOUR_PACK.md) — 4-step quick guide to Autonomous Pack v2 (`bun run bench`).
+- **Autonomous Pack v2 full handbook (ZH)**: [`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md) — exact Docker image builds, index preparation, paired runs, and handoff bundles.
 - **Task lifecycle & protocol**: [`docs/TASK_LIFECYCLE.md`](./docs/TASK_LIFECYCLE.md) and [`docs/BENCHMARK_PROTOCOL.md`](./docs/BENCHMARK_PROTOCOL.md).
 
 ## Lorelum Ecosystem

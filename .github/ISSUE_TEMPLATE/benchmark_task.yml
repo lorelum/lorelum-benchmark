@@ -1,7 +1,7 @@
 name: Benchmark task or experiment proposal
 description: Propose a new coding task, suite revision, or controlled benchmark experiment
 title: "[task] "
-labels: ["benchmark-task"]
+labels: ["benchmark"]
 body:
   - type: markdown
     attributes:

@@ -90,7 +90,7 @@ Two main task formats are active in this repository:
 
 Recommended if you want to test whether an AI agent benefits from Lorelum Knowledge Packs on realistic Node.js, Python, or other containerized coding tasks.
 
-1. Review the design guidelines and verifier protocol in [`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md) and reference tasks [`config-migration-v2`](./incubator/autonomous-pack/config-migration-v2/) or [`csv-import-v3`](./incubator/autonomous-pack/csv-import-v3/).
+1. Review the quick walkthrough in [`docs/EVALUATE_YOUR_PACK.md`](./docs/EVALUATE_YOUR_PACK.md) and the full operational/verifier spec in [`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md), alongside reference tasks [`config-migration-v2`](./incubator/autonomous-pack/config-migration-v2/) or [`csv-import-v3`](./incubator/autonomous-pack/csv-import-v3/).
 2. Create `incubator/autonomous-pack/<task-id>/` with:
    - `public/task.md` and `public/starter/` — everything the agent sees (real-world task description, no hints about hidden tests or specific Practice titles).
    - `private/candidate.yaml` — conforms to [`schemas/coding-task-v1.schema.json`](./schemas/coding-task-v1.schema.json).

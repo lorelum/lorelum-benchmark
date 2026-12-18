@@ -82,11 +82,12 @@ incubator/autonomous-pack/config-migration-v2/
 
 ## 评测轨道
 
-| 轨道 | 研究的问题 | 主要位置 | 参考指南 |
-| --- | --- | --- | --- |
-| **自主 Pack 对照（`v2` / `bench`）** | 当 Agent 自主决定是否检索 `lore` 时，安装 Knowledge Pack 是否带来提升？支持 Node.js / Python 等多运行时任务的 `empty-store` vs `pack-installed` 配对容器运行。 | [`incubator/autonomous-pack/`](./incubator/autonomous-pack/)<br>[`src/benchmark/autonomous-pack/`](./src/benchmark/autonomous-pack/) | [自主 Pack 对照指南](./docs/AUTONOMOUS_PACK_BENCHMARK.md) |
-| **真实 React Skill 对比** | 在多文件 Next.js App Router 仓库任务中，加载固定版本 Vercel React Skill（协议中记作 `G1`）相比基线对照组（`G0`）是否改善结果？当前默认活动集含 3 个 pilot 版本（`workspace-dashboard-rsc-v2`、`team-directory-rsc-payload-v3`、`workspace-invitation-reconciliation-v2`）。 | [`suites/realistic-react-skill-comparison/`](./suites/realistic-react-skill-comparison/) | [Benchmark 协议](./docs/BENCHMARK_PROTOCOL.md)<br>[Pi Runner 契约](./docs/PI_RUNNER.md) |
-| **Practice 注入与质量软信号** | 定向注入版本化 Practice（`practice-card`、`project-convention/v1` 或源自 Pack 的 `pack-practice-treatment/v1`）对代码结构质量的影响，配合校准探针与可选 `JudgeAgent` 旁路评审报告。 | [`incubator/practice-injection/`](./incubator/practice-injection/)<br>[`src/benchmark/judge/`](./src/benchmark/judge/) | [Practice Benchmark 指南](./docs/PRACTICE_BENCHMARK_GUIDE.md) |
+| 轨道 | 当前定位 | 研究的问题 | 主要位置 | 参考指南 |
+| --- | --- | --- | --- | --- |
+| **自主 Pack 对照（`v2` / `bench`）** | **当前主力方向** | 当 Agent 自主决定是否检索 `lore` 时，安装 Knowledge Pack 是否带来提升？支持 Node.js / Python 等多运行时任务的 `empty-store` vs `pack-installed` 配对容器运行。 | [`incubator/autonomous-pack/`](./incubator/autonomous-pack/)<br>[`src/benchmark/autonomous-pack/`](./src/benchmark/autonomous-pack/) | [完整手册（中文）](./docs/AUTONOMOUS_PACK_BENCHMARK.md)<br>[Quick Guide（EN）](./docs/EVALUATE_YOUR_PACK.md) |
+| **真实 React Skill 对比** | 维护中的 pilot | 在多文件 Next.js App Router 仓库任务中，加载固定版本 Vercel React Skill（协议中记作 `G1`）相比基线对照组（`G0`）是否改善结果？当前默认活动集含 3 个 pilot 版本（`workspace-dashboard-rsc-v2`、`team-directory-rsc-payload-v3`、`workspace-invitation-reconciliation-v2`）。 | [`suites/realistic-react-skill-comparison/`](./suites/realistic-react-skill-comparison/) | [Benchmark 协议](./docs/BENCHMARK_PROTOCOL.md)<br>[Pi Runner 契约](./docs/PI_RUNNER.md) |
+| **Practice 注入与质量软信号** | 诊断 / 研究轨道 | 定向注入版本化 Practice（`practice-card`、`project-convention/v1` 或源自 Pack 的 `pack-practice-treatment/v1`）对代码结构质量的影响，配合校准探针与可选 `JudgeAgent` 旁路评审报告。 | [`incubator/practice-injection/`](./incubator/practice-injection/)<br>[`src/benchmark/judge/`](./src/benchmark/judge/) | [Practice Benchmark 指南](./docs/PRACTICE_BENCHMARK_GUIDE.md) |
+| **早期 React Skill 对比** | 已退休（仅历史重放） | 早期单领域 React 任务夹具，原路径保留以支持重放。 | [`suites/react-skill-comparison/`](./suites/react-skill-comparison/) | [任务生命周期](./docs/TASK_LIFECYCLE.md) |
 
 ## 快速开始
 
@@ -159,7 +160,7 @@ results/records/ 已提交的不可变正式运行记录（正式运行获批前
 
 - **首次参与贡献**：先读 [`CONTRIBUTING.md`](./CONTRIBUTING.md)（使用 AI 编程助手协作时，同时阅读 [`AGENTS.md`](./AGENTS.md)）。
 - **维护者文档索引**：[`docs/README.md`](./docs/README.md) 说明每份协议、runner、生命周期与工作流文档的适用范围。
-- **自主 Pack 对照（v2）**：[`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md) — 任务编写、镜像构建、索引准备、配对运行与受控交接包。
+- **自主 Pack 对照（v2）**：[`docs/AUTONOMOUS_PACK_BENCHMARK.md`](./docs/AUTONOMOUS_PACK_BENCHMARK.md)（完整中文操作手册）与 [`docs/EVALUATE_YOUR_PACK.md`](./docs/EVALUATE_YOUR_PACK.md)（英文四步速览）。
 - **任务生命周期与协议**：[`docs/TASK_LIFECYCLE.md`](./docs/TASK_LIFECYCLE.md) 与 [`docs/BENCHMARK_PROTOCOL.md`](./docs/BENCHMARK_PROTOCOL.md)。
 
 ## Lorelum 生态
