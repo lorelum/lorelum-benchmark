@@ -19,7 +19,7 @@ integration("isolated Node and Python verifiers accept reasonable solutions and 
     ]) {
       const root = resolve("incubator/autonomous-pack", task, "private"), evaluatorRoot = join(root, "evaluator");
       const evaluatorSha256 = await sha256SnapshotDirectory(evaluatorRoot);
-      for (const [name, expected] of [[valid, "pass"], [defect, "fail"]]) {
+      for (const [name, expected] of [[valid, "pass"], [defect, "fail"]] as const) {
         const result = await evaluateSemantic({ workspace: join(root, "calibration", name), evaluatorRoot, evaluatorSha256, imageId, outputDirectory: join(output, `${task}-${name}`) });
         expect(result.health).toBe("evaluated");
         expect(result.semantic).toBe(expected);

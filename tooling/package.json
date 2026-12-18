@@ -1,0 +1,10 @@
+{
+  "name": "lorelum-benchmark-tooling",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "oxfmt": "0.59.0",
+    "oxlint": "1.74.0"
+  }
+}

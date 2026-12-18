@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM"],
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "typeRoots": ["./tooling/node_modules/@types"],
+    "types": ["bun"]
+  },
+  "include": [
+    "tooling/bun-compat.d.ts",
+    "scripts/**/*.ts",
+    "src/benchmark/autonomous-pack/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "tooling/node_modules",
+    "suites",
+    "incubator",
+    "cases",
+    "treatments",
+    "artifacts",
+    ".run-workspaces",
+    "scratch"
+  ]
+}

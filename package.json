@@ -1,6 +1,7 @@
 {
   "name": "lorelum-benchmark",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "validate": "bun run src/benchmark/validate.ts && bun run src/benchmark/snapshot.ts",
@@ -25,7 +26,12 @@
     "check:openspec-purpose": "bun run scripts/check-openspec-purpose.ts",
     "test:openspec-purpose": "bun test scripts/check-openspec-purpose.test.ts",
     "check:runtime": "bun run scripts/check-runtime.ts",
-    "test:contracts:core": "bun test scripts/ci-change-classifier.test.ts src/benchmark/validate.test.ts src/benchmark/snapshot.test.ts src/benchmark/evaluator/v2/harness.test.ts src/benchmark/judge src/benchmark/outcome/v1",
+    "tooling:install": "bun install --cwd tooling --frozen-lockfile",
+    "typecheck": "bun run scripts/run-dev-tooling.ts typecheck",
+    "lint": "bun run scripts/run-dev-tooling.ts lint",
+    "fmt": "bun run scripts/run-dev-tooling.ts fmt",
+    "fmt:check": "bun run scripts/run-dev-tooling.ts fmt:check",
+    "test:contracts:core": "bun test scripts/ci-change-classifier.test.ts scripts/run-dev-tooling.test.ts src/benchmark/validate.test.ts src/benchmark/snapshot.test.ts src/benchmark/evaluator/v2/harness.test.ts src/benchmark/judge src/benchmark/outcome/v1",
     "test:contracts:runner": "bun run scripts/run-runner-contracts.ts"
   },
   "dependencies": {

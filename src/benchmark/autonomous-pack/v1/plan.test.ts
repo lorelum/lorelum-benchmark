@@ -80,7 +80,7 @@ describe("autonomous Pack plan and summary", () => {
     const schema = JSON.parse(readFileSync(new URL("../../../../schemas/autonomous-pack-summary-v1.schema.json", import.meta.url), "utf8"));
     const valid = new Ajv2020({ strict: true }).compile(schema);
     expect(valid(result)).toBe(true);
-    const previous = { ...result, runs: result.runs.map(({ quality_probes, ...run }) => run) };
+    const previous = { ...result, runs: result.runs.map(({ quality_probes: _qualityProbes, ...run }) => run) };
     expect(valid(previous)).toBe(true);
   });
 
@@ -196,7 +196,7 @@ describe("autonomous Pack plan and summary", () => {
     const schema = JSON.parse(readFileSync(new URL("../../../../schemas/autonomous-pack-summary-v1.schema.json", import.meta.url), "utf8"));
     const valid = new Ajv2020({ strict: true }).compile(schema);
     expect(valid(summary)).toBe(true);
-    const oldConditions = Object.fromEntries(Object.entries(summary.conditions).map(([key, { query_success, query_empty, query_failed, query_indeterminate, ...condition }]) => [key, condition]));
+    const oldConditions = Object.fromEntries(Object.entries(summary.conditions).map(([key, { query_success: _querySuccess, query_empty: _queryEmpty, query_failed: _queryFailed, query_indeterminate: _queryIndeterminate, ...condition }]) => [key, condition]));
     expect(valid({ ...summary, conditions: oldConditions })).toBe(true);
   });
 });

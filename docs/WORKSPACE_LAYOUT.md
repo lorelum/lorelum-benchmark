@@ -10,7 +10,8 @@ schemas/                      机器可读的共享 JSON Schema 契约
 protocol/                     实验设计、对比和发布规则入口
 policies/                     工作区与隔离策略声明（如 public-only-workspace）
 prompts/                      固定运行使用的公开系统提示词模板
-scripts/                      CI 变更分类、运行时校验与 OpenSpec 检查脚本
+scripts/                      CI 变更分类、运行时校验、开发工具链入口与 OpenSpec 检查脚本
+tooling/                      与根 `bun.lock` 解耦的开发期静态检查依赖（`@types/bun`、`oxlint`、`oxfmt`），不进入沙箱镜像
 src/benchmark/                核心校验器、快照、evaluator、JudgeAgent、outcome 与各类 runner
   autonomous-pack/            自主 Pack 对照框架（v1 历史组件与 v2 `bench` CLI）
   evaluator/                  版本化共享 evaluator helper

@@ -40,6 +40,7 @@ export function inspectEgressTopology(input: EgressInspectionInput): EgressInspe
   const ids = [input.agentId, input.proxyId, input.internalId, input.upstreamId, ...peers];
   if (ids.some(id => !/^[a-f0-9]{64}$/.test(id)) || new Set(ids).size !== ids.length || !/^sha256:[a-f0-9]{64}$/.test(input.agentImage) || !/^sha256:[a-f0-9]{64}$/.test(input.proxyImage)) fail("invalid resource or image identity");
   if (!agent || !proxy || !internal || !upstream) return { status: "indeterminate", failures: [...failures, "missing or malformed inspect output"], limitations };
+  const internalName = internal.Name;
   function network(n: ObjectValue, id: string, internalExpected: boolean, expectedMembers: string[]) {
     const members = object(n.Containers);
     if (n.Id !== id || typeof n.Name !== "string" || !n.Name || n.Internal !== internalExpected || n.Driver !== "bridge" || !members || Object.keys(members).sort().join(",") !== [...expectedMembers].sort().join(",")) fail(`network ${internalExpected ? "internal" : "upstream"} configuration or membership mismatch`);
@@ -49,7 +50,7 @@ export function inspectEgressTopology(input: EgressInspectionInput): EgressInspe
     const configuredIds = networks && Object.values(networks).map(x => object(x)?.NetworkID);
     const caps = strings(host?.CapDrop), security = strings(host?.SecurityOpt), environment = strings(config?.Env);
     if (c.Id !== id || c.Image !== image || !config || !host || !networks || !configuredIds || configuredIds.some(x => typeof x !== "string") || configuredIds.sort().join(",") !== [...networkIds].sort().join(",")) fail(`${role} identity or network mismatch`);
-    if (host?.Privileged !== false || host?.ReadonlyRootfs !== true || !caps?.includes("ALL") || (host?.CapAdd !== null && (!Array.isArray(host?.CapAdd) || host.CapAdd.length !== 0)) || !security?.some(x => x === "no-new-privileges" || x === "no-new-privileges=true") || security.some(x => /^(?:seccomp|apparmor)=unconfined$|^label=disable$|^systempaths=unconfined$/i.test(x)) || config?.User !== "65532:65532" || (host?.NetworkMode !== input.internalId && host?.NetworkMode !== internal.Name) || host?.PidMode !== "" || host?.IpcMode !== "private" || !Array.isArray(host?.Devices) || host.Devices.length !== 0) fail(`${role} hardening mismatch`);
+    if (host?.Privileged !== false || host?.ReadonlyRootfs !== true || !caps?.includes("ALL") || (host?.CapAdd !== null && (!Array.isArray(host?.CapAdd) || host.CapAdd.length !== 0)) || !security?.some(x => x === "no-new-privileges" || x === "no-new-privileges=true") || security.some(x => /^(?:seccomp|apparmor)=unconfined$|^label=disable$|^systempaths=unconfined$/i.test(x)) || config?.User !== "65532:65532" || (host?.NetworkMode !== input.internalId && host?.NetworkMode !== internalName) || host?.PidMode !== "" || host?.IpcMode !== "private" || !Array.isArray(host?.Devices) || host.Devices.length !== 0) fail(`${role} hardening mismatch`);
     if (!environment || environment.some(x => /^(?:.*(?:API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL).*|LORELUM_PREFLIGHT_SENTINEL)=/i.test(x))) fail(`${role} environment contains a credential-like name or is unavailable`);
     if (!Array.isArray(c.Mounts)) { fail(`${role} mounts unavailable`); return; }
     const actual = c.Mounts.map(object);

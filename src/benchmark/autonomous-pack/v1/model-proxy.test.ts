@@ -26,10 +26,10 @@ test("model proxy rejects insecure and credential-bearing upstream endpoints", (
 test("keeps credentials on the configured origin when its path starts with double slash", async () => {
   const originalFetch = globalThis.fetch;
   const received: { url: string; authorization: string | null }[] = [];
-  globalThis.fetch = (async (input, init) => {
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     received.push({ url: String(input), authorization: new Headers(init?.headers).get("authorization") });
     return new Response("ok");
-  }) as typeof fetch;
+  }) as unknown as typeof fetch;
   const server = startModelProxy({ baseUrl: "https://expected.invalid//other.invalid/v1", apiKey: "synthetic-key", model: "allowed", hostname: "127.0.0.1", port: 0, maxRequests: 1 });
   try {
     const response = await originalFetch(`http://127.0.0.1:${server.port}/v1/chat/completions`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "allowed" }) });
@@ -65,7 +65,7 @@ test("failed upstream requests consume the independent request budget", async ()
 
 test("distinguishes upstream HTTP errors without exposing response details", async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = (async () => new Response("secret provider details", { status: 502 })) as typeof fetch;
+  globalThis.fetch = (async () => new Response("secret provider details", { status: 502 })) as unknown as typeof fetch;
   const server = startModelProxy({ baseUrl: "https://example.invalid/v1", apiKey: "test-only", model: "allowed", hostname: "127.0.0.1", port: 0, maxRequests: 1 });
   try {
     const result = await originalFetch(`http://127.0.0.1:${server.port}/v1/chat/completions`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "allowed" }) });
@@ -86,7 +86,7 @@ test("retries only a first-event concurrency rejection and counts every attempt"
     const text = ++attempts === 1 ? rejected : success;
     const bytes = new TextEncoder().encode(text);
     return new Response(new ReadableStream({ start(c) { for (const byte of bytes) c.enqueue(new Uint8Array([byte])); c.close(); } }), { headers: { "content-type": "text/event-stream" } });
-  }) as typeof fetch;
+  }) as unknown as typeof fetch;
   const usage = new UsageCollector();
   const server = startModelProxy({ baseUrl: "https://example.invalid/v1", apiKey: "test-only", model: "allowed", hostname: "127.0.0.1", port: 0, maxRequests: 2 }, usage);
   try {
@@ -114,7 +114,7 @@ test("retries a byte-chunked first error across mixed SSE line endings", async (
           : success;
         const bytes = new TextEncoder().encode(text);
         return new Response(new ReadableStream({ start(controller) { for (const byte of bytes) controller.enqueue(new Uint8Array([byte])); controller.close(); } }), { headers: { "content-type": "text/event-stream" } });
-      }) as typeof fetch;
+      }) as unknown as typeof fetch;
       const server = startModelProxy({ baseUrl: "https://example.invalid/v1", apiKey: "test-only", model: "allowed", hostname: "127.0.0.1", port: 0, maxRequests: 2 });
       try {
         const response = await originalFetch(`http://127.0.0.1:${server.port}/v1/chat/completions`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "allowed", stream: true }) });
@@ -134,7 +134,7 @@ test("does not retry an error after a response event or after budget exhaustion"
   const rejected = 'data: {"error":{"message":"Concurrency limit exceeded for user, please retry later"}}\n\n';
   const output = 'data: {"choices":[{"delta":{"content":"started"}}]}\n\n' + rejected;
   let attempts = 0, response = output;
-  globalThis.fetch = (async () => { attempts++; return new Response(response, { headers: { "content-type": "text/event-stream" } }); }) as typeof fetch;
+  globalThis.fetch = (async () => { attempts++; return new Response(response, { headers: { "content-type": "text/event-stream" } }); }) as unknown as typeof fetch;
   const server = startModelProxy({ baseUrl: "https://example.invalid/v1", apiKey: "test-only", model: "allowed", hostname: "127.0.0.1", port: 0, maxRequests: 2 });
   try {
     const url = `http://127.0.0.1:${server.port}/v1/chat/completions`;
@@ -160,7 +160,7 @@ test("preserves the concurrency error if another request consumes the budget dur
       return new Response(rejected, { headers: { "content-type": "text/event-stream" } });
     }
     return new Response('data: [DONE]\n\n', { headers: { "content-type": "text/event-stream" } });
-  }) as typeof fetch;
+  }) as unknown as typeof fetch;
   const usage = new UsageCollector(record => { if (record.status === "error") seen.resolve(); });
   const server = startModelProxy({ baseUrl: "https://example.invalid/v1", apiKey: "test-only", model: "allowed", hostname: "127.0.0.1", port: 0, maxRequests: 2 }, usage);
   try {

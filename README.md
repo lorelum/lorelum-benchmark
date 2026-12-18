@@ -132,6 +132,8 @@ bun --no-env-file run bench task inspect "$((Get-Location).Path -replace '\\','/
 
 | Command | What it checks |
 | --- | --- |
+| `bun run tooling:install` | Installs decoupled dev tooling (`@types/bun`, `oxlint`, `oxfmt`) under `tooling/` without modifying root `bun.lock`. |
+| `bun run typecheck` / `bun run lint` / `bun run fmt:check` | Runs strict TypeScript checking, `oxlint`, and `oxfmt` checks on active harness paths (`scripts/`, `src/benchmark/autonomous-pack/`), excluding frozen fixtures. |
 | `bun run test:contracts` | Runs both core contracts (`test:contracts:core`) and runner contract suites (`test:contracts:runner`). |
 | `bun run test:realistic-repo` | Offline calibration of the `realistic-react-skill-comparison` Next.js App Router tasks (requires Playwright Chromium). |
 | `bun run validate:openspec` | Strict validation of all OpenSpec specs (`openspec/specs/`) and active change proposals (`openspec/changes/`). |
@@ -151,6 +153,7 @@ treatments/      Versioned experimental conditions (baseline, pinned skills, Pra
 environments/    Versioned runtime, lockfile, and container/sandbox manifests
 openspec/        Spec-driven contracts: approved capabilities (specs/) and change proposals (changes/)
 docs/            Maintainer guides, protocols, and reading map (start at docs/README.md)
+tooling/         Isolated dev-only static analysis manifest (@types/bun, oxlint, oxfmt)
 results/records/ Immutable committed official run records (empty until official runs are approved)
 ```
 

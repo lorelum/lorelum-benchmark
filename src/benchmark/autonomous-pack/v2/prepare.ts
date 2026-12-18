@@ -4,7 +4,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { pathToFileURL } from "node:url";
 import { sha256File } from "../../fs";
 import { assertPlan, modelEndpointSha256, type AutonomousPlan } from "../v1/plan";
-import { sha256SnapshotDirectory, snapshotPack } from "../v1/snapshot";
+import { snapshotPack } from "../v1/snapshot";
 import { inspectCodingTask } from "./task";
 import type { AutonomousPackPlanV2 } from "./paired-runner";
 import { parseExecutionInput } from "./execution-input";
