@@ -51,7 +51,6 @@
 | --- | --- | --- |
 | [`AUTONOMOUS_PACK_V1_HISTORY.md`](AUTONOMOUS_PACK_V1_HISTORY.md) | v1 退款候选与历史 pilot 的操作记录 | 新任务的默认流程，或历史 evaluator 并发风险已解决 |
 | [`issue-92-practice-injection-analysis.md`](issue-92-practice-injection-analysis.md) | #92 特定小样本 Practice 注入诊断证据 | 通用因果结论、retrieval 有效性或全局评测规范 |
-| [`SLIMMING_PLAN.md`](SLIMMING_PLAN.md) | 明确标注为非可执行的可行性草稿 | 已批准的实现计划 |
 
 ## 更新或新增维护文档时
 
