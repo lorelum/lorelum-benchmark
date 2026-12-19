@@ -123,7 +123,7 @@ For exploratory work before promotion to `suites/`, commit durable candidates un
 
 - **Never modify a frozen revision in place.** Once a task revision has recorded results, its prompt, starter, evaluator, oracle mapping, environment, and pinned evaluator helper version are immutable.
 - **Create `v<N+1>` for fixes.** Add a new version directory and register it in the suite manifest instead of editing `v<N>`.
-- **Retire in place.** Retired revisions are removed from `default_active_task_set` in `suite.yaml` while keeping their committed source and snapshot at the original path so historical runs remain replayable.
+- **Retire in place once recorded.** Retired revisions that have committed run records in `results/records/` are removed from `default_active_task_set` in `suite.yaml` while keeping their committed source and snapshot at the original path so historical runs remain replayable. Unrecorded retired pilot revisions (0 records) may be pruned after review with synchronized manifest updates.
 - **Version shared evaluator helpers.** Never rewrite a helper version under `src/benchmark/` used by a frozen task; create a new version directory instead.
 
 See [`docs/TASK_LIFECYCLE.md`](./docs/TASK_LIFECYCLE.md) for the full lifecycle (`candidate -> pilot -> frozen -> official -> published -> retired`).

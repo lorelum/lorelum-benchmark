@@ -42,7 +42,7 @@ artifacts/                    被忽略的日志、patch、trace 和运行产物
 scratch/                      被忽略的一次性探针和临时实验
 ```
 
-包括退休版本在内的所有正式版本都保留在 `suites/` 下。suite manifest 控制默认参与的版本；退休版本仍可通过显式任务引用运行。
+已有正式运行记录的退休版本保留在 `suites/` 原路径，由 suite manifest 控制默认参与的版本，并可通过显式任务引用重放；零正式记录的废弃 pilot 版本可按 [`docs/TASK_LIFECYCLE.md`](TASK_LIFECYCLE.md) 清理并同步更新 manifest。
 
 `public/` 保存公开任务夹具，但不一定涵盖每个条件下 Agent 可见的全部输入。每个条件都使用全新的工作区，并以 `public/task.md` 与 `public/starter/` 作为任务起始内容。若条件声明了版本化 `treatment`，可按 [`treatments/README.md`](../treatments/README.md) 中的 condition-scoped contract 另外交付：`practice-card` 只能经运行时通道注入；`project-convention/v1` 只能在声明该 treatment 的条件中物化。在自主 Pack 对照中，两组共享相同公开输入与工具说明，分别从独立的 `empty-store` 与 `pack-installed` Store 恢复环境。评测器、oracle 和评分材料绝不能进入 Agent 工作区或模型输入；仅供评测使用的私有材料只能在 Agent 运行结束后提供给 evaluator。
 
