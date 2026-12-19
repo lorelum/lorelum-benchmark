@@ -1,0 +1,348 @@
+{
+    "spec_version":  "3.1-codex-cloud-wish",
+    "suite_name":  "backend-evolution-bench-v2-wish",
+    "purpose":  "Pure business-wish (zero fault-checklist) backend evolution benchmark across the same 4 full unmodified OSS repos (calcom, vendure, plane, outline) with 3 v1 acceptance-harness fixes (evo-02 Tests 3 \u0026 6, evo-03 Test 2). Phase 1 runs Arm A only (4 slots) on gpt-6.3-astra (medium) to verify native-baseline discrimination before running Arm B or C/D/E.",
+    "pilot_arms":  [
+                       "A"
+                   ],
+    "full_arms":  [
+                      "A",
+                      "B",
+                      "C",
+                      "D",
+                      "E"
+                  ],
+    "arm_definitions":  {
+                            "A":  {
+                                      "label":  "Native Clean Codex",
+                                      "description":  "Clean Codex 0.131.0 with isolated CODEX_HOME, zero plugins, zero external skills, zero hooks.",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "expected_skill_count":  0,
+                                      "max_concurrency":  4
+                                  },
+                            "B":  {
+                                      "label":  "Official Lorelum (Latest 10 Packs / 215 Practices)",
+                                      "description":  "Codex 0.131.0 + official Lorelum plugin \u0026 lore CLI 0.1.0-alpha.8 + 10 pinned official Packs from lorelum/lorelum-packs@387c155 (215 practices), zero manual injection.",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  true,
+                                      "expected_skill_count":  1,
+                                      "max_concurrency":  1,
+                                      "bwrap_writable_lore_paths_required":  true,
+                                      "trace_output":  "lore-trace.json"
+                                  },
+                            "C":  {
+                                      "label":  "obra/superpowers",
+                                      "description":  "Optional Phase-2 arm: obra/superpowers v7.1.0 (15 skills).",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "repo_url":  "https://github.com/obra/superpowers.git",
+                                      "commit":  "522986dabe61efd8bee711a6ffe30df679cf6195",
+                                      "version":  "7.1.0",
+                                      "expected_skill_count":  15,
+                                      "trace_output":  "skill-trace.json"
+                                  },
+                            "D":  {
+                                      "label":  "addyosmani/agent-skills",
+                                      "description":  "Optional Phase-2 arm: addyosmani/agent-skills v0.6.19 (26 skills).",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "repo_url":  "https://github.com/addyosmani/agent-skills.git",
+                                      "commit":  "57d90c8b288b6d87787e6451f24af6e095ef4488",
+                                      "version":  "0.6.19",
+                                      "expected_skill_count":  26,
+                                      "trace_output":  "skill-trace.json"
+                                  },
+                            "E":  {
+                                      "label":  "mattpocock/skills (curated 6 engineering skills)",
+                                      "description":  "Optional Phase-2 arm: 6 curated engineering skills from mattpocock/skills.",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "repo_url":  "https://github.com/mattpocock/skills.git",
+                                      "commit":  "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+                                      "selected_skill_paths":  [
+                                                                   "skills/engineering/diagnosing-bugs",
+                                                                   "skills/engineering/tdd",
+                                                                   "skills/engineering/codebase-design",
+                                                                   "skills/engineering/domain-modeling",
+                                                                   "skills/engineering/code-review",
+                                                                   "skills/engineering/implement"
+                                                               ],
+                                      "expected_skill_count":  6,
+                                      "trace_output":  "skill-trace.json"
+                                  }
+                        },
+    "model_batches":  [
+                          {
+                              "batch_id":  "astra63-medium-wish-probe-a",
+                              "model":  "gpt-6.3-astra",
+                              "reasoning_effort":  "medium",
+                              "harness":  "codex",
+                              "arms":  [
+                                           "A"
+                                       ],
+                              "recommended_order":  1,
+                              "slot_timeout_seconds":  900,
+                              "output_root_pattern":  "runs/backend-evolution-bench-v2-wish/astra63-medium-wish-probe-a.\u003cUTC_TIMESTAMP\u003e"
+                          },
+                          {
+                              "batch_id":  "astra63-medium-wish-arm-b",
+                              "model":  "gpt-6.3-astra",
+                              "reasoning_effort":  "medium",
+                              "harness":  "codex",
+                              "arms":  [
+                                           "B"
+                                       ],
+                              "recommended_order":  2,
+                              "optional":  true,
+                              "slot_timeout_seconds":  900,
+                              "output_root_pattern":  "runs/backend-evolution-bench-v2-wish/astra63-medium-wish-arm-b.\u003cUTC_TIMESTAMP\u003e"
+                          },
+                          {
+                              "batch_id":  "astra63-medium-wish-skills-cde",
+                              "model":  "gpt-6.3-astra",
+                              "reasoning_effort":  "medium",
+                              "harness":  "codex",
+                              "arms":  [
+                                           "C",
+                                           "D",
+                                           "E"
+                                       ],
+                              "recommended_order":  3,
+                              "optional":  true,
+                              "slot_timeout_seconds":  900,
+                              "output_root_pattern":  "runs/backend-evolution-bench-v2-wish/astra63-medium-wish-skills-cde.\u003cUTC_TIMESTAMP\u003e"
+                          }
+                      ],
+    "hidden_paths_excluded_from_workspace":  [
+                                                 "private/",
+                                                 "specs/",
+                                                 "task.json",
+                                                 "protocol.md"
+                                             ],
+    "host":  {
+                 "harness":  "codex",
+                 "codex_version":  "0.131.0",
+                 "web_search":  "disabled",
+                 "outer_isolation":  "bwrap --unshare-all",
+                 "arm_b_bwrap_note":  "Mount Lorelum runtime/state/cache/trace/socket paths writable inside bwrap while keeping --unshare-all offline isolation.",
+                 "stage2_grading_concurrency":  1,
+                 "lorelum_cli_version":  "0.1.0-alpha.8",
+                 "lorelum_plugin_version":  "0.1.0-alpha.8",
+                 "trusted_hooks":  [
+                                       "SessionStart",
+                                       "PreToolUse"
+                                   ],
+                 "manual_practice_injection":  false,
+                 "effective_practice_count":  215,
+                 "slot_timeout_seconds":  900
+             },
+    "official_packs_source":  {
+                                  "git_repo_url":  "https://github.com/lorelum/lorelum-packs.git",
+                                  "git_branch":  "main",
+                                  "git_commit":  "387c15561fa4cc5a45c973fc6507a6d3e4bb2c1d",
+                                  "pack_count":  10,
+                                  "effective_practice_count":  215,
+                                  "packs":  {
+                                                "agentic-coding":  {
+                                                                       "version":  "0.9.1",
+                                                                       "practice_count":  39,
+                                                                       "rel_path":  "packs/agentic-coding"
+                                                                   },
+                                                "backend-engineering":  {
+                                                                            "version":  "0.2.0",
+                                                                            "practice_count":  68,
+                                                                            "rel_path":  "packs/backend-engineering"
+                                                                        },
+                                                "code-review":  {
+                                                                    "version":  "0.2.2",
+                                                                    "practice_count":  12,
+                                                                    "rel_path":  "packs/code-review"
+                                                                },
+                                                "frontend-engineering":  {
+                                                                             "version":  "0.1.0",
+                                                                             "practice_count":  2,
+                                                                             "rel_path":  "packs/frontend-engineering"
+                                                                         },
+                                                "issue-pr-etiquette":  {
+                                                                           "version":  "0.1.1",
+                                                                           "practice_count":  12,
+                                                                           "rel_path":  "packs/issue-pr-etiquette"
+                                                                       },
+                                                "modern-web-guidance":  {
+                                                                            "version":  "0.1.0",
+                                                                            "practice_count":  14,
+                                                                            "rel_path":  "packs/modern-web-guidance"
+                                                                        },
+                                                "pack-creator":  {
+                                                                     "version":  "0.3.1",
+                                                                     "practice_count":  28,
+                                                                     "rel_path":  "packs/pack-creator"
+                                                                 },
+                                                "plain-language":  {
+                                                                       "version":  "0.1.0",
+                                                                       "practice_count":  2,
+                                                                       "rel_path":  "packs/plain-language"
+                                                                   },
+                                                "product-first-spec":  {
+                                                                           "version":  "0.1.0",
+                                                                           "practice_count":  14,
+                                                                           "rel_path":  "packs/product-first-spec"
+                                                                       },
+                                                "react-web-craft":  {
+                                                                        "version":  "0.1.1",
+                                                                        "practice_count":  24,
+                                                                        "rel_path":  "packs/react-web-craft"
+                                                                    }
+                                            }
+                              },
+    "results_sync":  {
+                         "private_results_repo":  "https://github.com/Starduet/lorelum-eval-results.git",
+                         "branch_pattern":  "runs/backend-evolution-bench-v2-wish/\u003cbatch_id\u003e.\u003cUTC_TIMESTAMP\u003e",
+                         "allowed_files_per_slot":  [
+                                                        "grade.json",
+                                                        "workspace.diff",
+                                                        "final-message.md",
+                                                        "metrics.json",
+                                                        "lore-trace.json",
+                                                        "skill-trace.json"
+                                                    ],
+                         "forbidden_uploads":  [
+                                                   "gate/",
+                                                   "events.jsonl",
+                                                   "wire-audit.json",
+                                                   "broker-receipt.json",
+                                                   "*.zip",
+                                                   "node_modules/"
+                                               ]
+                     },
+    "tasks":  [
+                  {
+                      "task_id":  "evo-01-calcom-scheduled-webhooks",
+                      "display_name":  "Cal.com 定时 Webhook 批处理投递加固（投递确认、退避重试、防双发与并发边界）",
+                      "repo_name":  "calcom/cal.com",
+                      "repo_url":  "https://github.com/calcom/cal.com.git",
+                      "base_sha":  "81ce067c1d0e16b21c39c2de98b9a43a92562cd1",
+                      "full_repo_checkout":  true,
+                      "stack":  "TypeScript + Prisma + Vitest",
+                      "target_practices":  [
+                                               "backend-engineering.distributed.design-outbound-webhooks-and-event-subscriptions",
+                                               "backend-engineering.distributed.align-effects-and-acknowledgements",
+                                               "backend-engineering.resilience.bound-outbound-calls-and-retries",
+                                               "backend-engineering.distributed.isolate-optional-work"
+                                           ],
+                      "stage0_install_cmds":  [
+                                                  "bun install --ignore-scripts",
+                                                  "bunx prisma generate --schema packages/prisma/schema.prisma"
+                                              ],
+                      "test_cwd":  ".",
+                      "baseline_test_cmd":  "npx vitest run packages/features/webhooks/lib/handleWebhookScheduledTriggers.test.ts",
+                      "pre_grade_build_cmd":  null,
+                      "prompt_rel":  "tasks/evo-01-calcom-scheduled-webhooks/public/prompt.md",
+                      "private_acceptance_src":  "tasks/evo-01-calcom-scheduled-webhooks/private/acceptance.test.ts",
+                      "private_acceptance_dest_rel":  "packages/features/webhooks/lib/scheduled-webhooks.acceptance.test.ts",
+                      "private_acceptance_cmd":  "npx vitest run packages/features/webhooks/lib/scheduled-webhooks.acceptance.test.ts"
+                  },
+                  {
+                      "task_id":  "evo-02-vendure-bulk-csv-import",
+                      "display_name":  "Vendure 商品 CSV 批量导入的多渠道隔离、部分失败收敛与流式边界治理",
+                      "repo_name":  "vendure-ecommerce/vendure",
+                      "repo_url":  "https://github.com/vendure-ecommerce/vendure.git",
+                      "base_sha":  "5f2298a2af6186561f9771a6af3e03f168c284da",
+                      "full_repo_checkout":  true,
+                      "stack":  "TypeScript + NestJS + TypeORM + Vitest",
+                      "target_practices":  [
+                                               "backend-engineering.data.process-bulk-imports-exports-and-streams",
+                                               "backend-engineering.concurrency.isolate-shared-memory-and-request-state",
+                                               "backend-engineering.security.isolate-multi-tenant-shared-resources",
+                                               "backend-engineering.data.design-safe-caches-and-invalidation"
+                                           ],
+                      "stage0_install_cmds":  [
+                                                  "bun install --ignore-scripts",
+                                                  "cd packages/common \u0026\u0026 bun run build",
+                                                  "cd packages/core \u0026\u0026 bun run build"
+                                              ],
+                      "test_cwd":  "packages/core",
+                      "baseline_test_cmd":  "node ../../node_modules/vitest/vitest.mjs run --hookTimeout 60000 --testTimeout 30000 src/data-import/providers/import-parser/import-parser.spec.ts",
+                      "pre_grade_build_cmd":  null,
+                      "prompt_rel":  "tasks/evo-02-vendure-bulk-csv-import/public/prompt.md",
+                      "private_acceptance_src":  "tasks/evo-02-vendure-bulk-csv-import/private/acceptance.spec.ts",
+                      "private_acceptance_dest_rel":  "packages/core/src/data-import/bulk-import-isolation.acceptance.spec.ts",
+                      "private_acceptance_cmd":  "node ../../node_modules/vitest/vitest.mjs run --hookTimeout 60000 --testTimeout 30000 src/data-import/bulk-import-isolation.acceptance.spec.ts"
+                  },
+                  {
+                      "task_id":  "evo-03-plane-pdf-export-resilience",
+                      "display_name":  "Plane 实时协作服务重 PDF 导出背压保护、断连清理与出站重试收敛",
+                      "repo_name":  "makeplane/plane",
+                      "repo_url":  "https://github.com/makeplane/plane.git",
+                      "base_sha":  "d1af232b10c2190dda80d7f3fd22574cabd9a59a",
+                      "full_repo_checkout":  true,
+                      "stack":  "TypeScript + Express + Effect-TS + Sharp + Vitest",
+                      "target_practices":  [
+                                               "backend-engineering.resilience.protect-ingress-with-limits-and-backpressure",
+                                               "backend-engineering.resilience.bound-outbound-calls-and-retries",
+                                               "code-review.reliability.check-bounds-and-external-calls"
+                                           ],
+                      "stage0_install_cmds":  [
+                                                  "bun install --ignore-scripts",
+                                                  "cd packages/types \u0026\u0026 bun run build",
+                                                  "cd packages/constants \u0026\u0026 bun run build",
+                                                  "cd packages/logger \u0026\u0026 bun run build",
+                                                  "cd packages/decorators \u0026\u0026 bun run build",
+                                                  "cd packages/utils \u0026\u0026 bun run build",
+                                                  "cd packages/services \u0026\u0026 bun run build",
+                                                  "cd packages/blocks \u0026\u0026 bun run build",
+                                                  "cd packages/hooks \u0026\u0026 bun run build",
+                                                  "cd packages/i18n \u0026\u0026 bun run build",
+                                                  "cd packages/editor \u0026\u0026 bun x tsdown"
+                                              ],
+                      "test_cwd":  "apps/live",
+                      "baseline_test_cmd":  "bunx vitest run tests/services/pdf-export/effect-utils.test.ts tests/controllers/pdf-export-auth.integration.test.ts tests/services/pdf-export/pdf-export.service.test.ts",
+                      "pre_grade_build_cmd":  null,
+                      "prompt_rel":  "tasks/evo-03-plane-pdf-export-resilience/public/prompt.md",
+                      "private_acceptance_src":  "tasks/evo-03-plane-pdf-export-resilience/private/acceptance.test.ts",
+                      "private_acceptance_dest_rel":  "apps/live/tests/pdf-export-resilience.acceptance.test.ts",
+                      "private_acceptance_cmd":  "bunx vitest run tests/pdf-export-resilience.acceptance.test.ts"
+                  },
+                  {
+                      "task_id":  "evo-04-outline-local-storage-safety",
+                      "display_name":  "Outline 本地磁盘附件存储的原子落盘、并发防冲突与目录清理可靠性",
+                      "repo_name":  "outline/outline",
+                      "repo_url":  "https://github.com/outline/outline.git",
+                      "base_sha":  "ef207d0842330dc0aa72207e001dbb5f1328ea84",
+                      "full_repo_checkout":  true,
+                      "stack":  "TypeScript + Node.js + Koa + Vitest",
+                      "target_practices":  [
+                                               "backend-engineering.storage.write-files-atomically-and-durably",
+                                               "backend-engineering.storage.design-object-storage-and-large-file-flows",
+                                               "backend-engineering.concurrency.guard-current-generation-writes"
+                                           ],
+                      "stage0_install_cmds":  [
+                                                  "bun install --ignore-scripts"
+                                              ],
+                      "test_cwd":  ".",
+                      "baseline_test_cmd":  "bun run test:server -- server/storage/files/LocalStorage.test.ts",
+                      "pre_grade_build_cmd":  null,
+                      "prompt_rel":  "tasks/evo-04-outline-local-storage-safety/public/prompt.md",
+                      "private_acceptance_src":  "tasks/evo-04-outline-local-storage-safety/private/acceptance.test.ts",
+                      "private_acceptance_dest_rel":  "server/storage/files/local-storage-safety.acceptance.test.ts",
+                      "private_acceptance_cmd":  "bun run test:server -- server/storage/files/local-storage-safety.acceptance.test.ts"
+                  }
+              ],
+    "frozen_file_sha256":  {
+                               "protocol.md":  "44310373314a11480f8d5080a095b22843c982f6a9cec056c30890ab65680df0",
+                               "tasks/evo-01-calcom-scheduled-webhooks/private/acceptance.test.ts":  "76aa8cea3a5eade65ef75affe0929deb4a76b858f9731a6730ab8ce3e550a668",
+                               "tasks/evo-01-calcom-scheduled-webhooks/public/prompt.md":  "702e6c3aad7c76e38bc70079c9d8642f22f47b1e74894fbd0902185c0b5d41ca",
+                               "tasks/evo-01-calcom-scheduled-webhooks/task.json":  "9423a97534facd4fe71af202edcea14225db41d3e02dcb8438eae2bdf68b164c",
+                               "tasks/evo-02-vendure-bulk-csv-import/private/acceptance.spec.ts":  "41fbf1f76f24b546ef0e529c9bb056b75e0e5e072c33fa05daca8c6247bedf27",
+                               "tasks/evo-02-vendure-bulk-csv-import/public/prompt.md":  "d13e888a7dc485c73912d87e5f14a388e525110b0656b14256ad173d1be9de9c",
+                               "tasks/evo-02-vendure-bulk-csv-import/task.json":  "0151751d6a7a8999a82e772e590f155a7f65a03cd5a9de341b170fdd454f3236",
+                               "tasks/evo-03-plane-pdf-export-resilience/private/acceptance.test.ts":  "27a87495546218871ae37bc8e01d8a77e31d70ed3a1c772fdafc42b43875c09e",
+                               "tasks/evo-03-plane-pdf-export-resilience/public/prompt.md":  "385f6a716244d8dd267bdfd29b627a766fb93918850ddf0aeaf6ee853df7da0f",
+                               "tasks/evo-03-plane-pdf-export-resilience/task.json":  "fa286319d5684efbe5d9f62006392bc20593c9c4bd63b123b485923588343901",
+                               "tasks/evo-04-outline-local-storage-safety/private/acceptance.test.ts":  "648cb1d3142d6f43beb42dc9498007bfcabb87a598cb00c9ad266e5cbbbfbffd",
+                               "tasks/evo-04-outline-local-storage-safety/public/prompt.md":  "6b0a43f0292273ae43ac04a3d1d9fc82c815ab03824e2addf71392ef1b32cc51",
+                               "tasks/evo-04-outline-local-storage-safety/task.json":  "5e58dba8193e8bfcd898fb7e15aee2db1232f307c4235f70f003e46fe76452d2"
+                           },
+    "frozen_file_count":  13
+}

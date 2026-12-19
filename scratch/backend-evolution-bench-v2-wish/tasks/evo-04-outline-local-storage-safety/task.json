@@ -1,0 +1,24 @@
+{
+  "task_id": "evo-04-outline-local-storage-safety",
+  "display_name": "Outline 本地磁盘附件存储的原子落盘、并发防冲突与目录清理可靠性",
+  "repo_name": "outline/outline",
+  "repo_url": "https://github.com/outline/outline.git",
+  "base_sha": "ef207d0842330dc0aa72207e001dbb5f1328ea84",
+  "full_repo_checkout": true,
+  "stack": "TypeScript + Node.js + Koa + Vitest",
+  "target_practices": [
+    "backend-engineering.storage.write-files-atomically-and-durably",
+    "backend-engineering.storage.design-object-storage-and-large-file-flows",
+    "backend-engineering.concurrency.guard-current-generation-writes"
+  ],
+  "stage0_install_cmds": [
+    "bun install --ignore-scripts"
+  ],
+  "test_cwd": ".",
+  "baseline_test_cmd": "bun run test:server -- server/storage/files/LocalStorage.test.ts",
+  "pre_grade_build_cmd": null,
+  "prompt_rel": "tasks/evo-04-outline-local-storage-safety/public/prompt.md",
+  "private_acceptance_src": "tasks/evo-04-outline-local-storage-safety/private/acceptance.test.ts",
+  "private_acceptance_dest_rel": "server/storage/files/local-storage-safety.acceptance.test.ts",
+  "private_acceptance_cmd": "bun run test:server -- server/storage/files/local-storage-safety.acceptance.test.ts"
+}
