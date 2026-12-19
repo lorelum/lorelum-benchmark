@@ -1,17 +1,18 @@
 # `backend-high-signal-bench-v1` Cloud Evaluation Protocol
 
 ## 1. Objective
-Evaluate **Official Lorelum (`0.1.0-alpha.8` + latest 10 official Packs @ `lorelum/lorelum-packs` `387c155`, 215 practices)** vs **Native Clean Codex (`0.131.0`)** — and in Phase 2, popular Agent Skills (`C`: `obra/superpowers`, `D`: `addyosmani/agent-skills`, `E`: curated 6 `mattpocock/skills`) — on the **2 highest-discrimination, multi-module real OSS backend tasks** selected from prior rounds:
+Evaluate **Official Lorelum (`0.1.0-alpha.8` + latest 10 official Packs @ `lorelum/lorelum-packs` `387c155`, 215 practices)** vs **Native Clean Codex (`0.131.0`)** — and in Phase 2, popular Agent Skills (`C`: `obra/superpowers`, `D`: `addyosmani/agent-skills`, `E`: curated 6 `mattpocock/skills`) — on **3 selected high-signal real OSS backend tasks** covering both accuracy lift and token/turn efficiency under pure business-wish prompts:
 
-1. `task-01-paseo-hub-permission-ceiling` (`getpaseo/paseo` @ `e2247e23`): Hub permission delegation ceiling & concurrent update serialization across auth/session/hub layers (with Test 5 fixed to accept any `DaemonRpcError` on widened remote Hub responses while keeping strict `access_denied` for caller-ceiling violations).
-2. `task-02-vendure-bulk-csv-import` (`vendure-ecommerce/vendure` @ `5f2298a2`): Pure business-wish multi-channel bulk CSV import across 4 modules (`ImportParser`, `AssetImporter`, `FastImporterService`, `Importer`) with all v1/v2 acceptance-mock fixes (`FastImporterService` real instance + `connection.withTransaction` + realistic row payload).
+1. `task-01-paseo-hub-permission-ceiling` (`getpaseo/paseo` @ `e2247e23`): Hub permission delegation ceiling & concurrent update serialization across auth/session/hub layers (Test 5 fixed to accept any `DaemonRpcError` on widened remote Hub responses while keeping strict `access_denied` for caller-ceiling violations).
+2. `task-02-vendure-bulk-csv-import` (`vendure-ecommerce/vendure` @ `5f2298a2`): Pure business-wish multi-channel bulk CSV import across 4 modules (`ImportParser`, `AssetImporter`, `FastImporterService`, `Importer`) with all acceptance-mock fixes (`FastImporterService` real instance + `connection.withTransaction` + realistic row payload).
+3. `task-03-outline-local-storage-safety` (`outline/outline` @ `ef207d08`): Pure business-wish local disk storage reliability hardening (`LocalStorage.ts`), included to measure both correctness and exploration/token efficiency vs native baseline.
 
 ## 2. Rollout Discipline (Token Protection)
-1. **Phase 1 — 4-Slot A vs B Core Pilot (`A` and `B` only)**:
-   - Run **2 tasks × 2 arms (`A` Native vs `B` Official Lorelum) = 4 slots** on `gpt-6.3-astra (medium)` via `codex 0.131.0`.
+1. **Phase 1 — 6-Slot A vs B Core Pilot (`A` and `B` only)**:
+   - Run **3 tasks × 2 arms (`A` Native vs `B` Official Lorelum) = 6 slots** on `gpt-6.3-astra (medium)` via `codex 0.131.0`.
    - Do **NOT** launch Phase 2 (`C`/`D`/`E`) until Phase 1 results are pushed and reviewed locally.
 2. **Hard Execution & Sandbox Guardrails**:
-   - **Arm A concurrency**: `K <= 2` (all 2 slots fit in one wave).
+   - **Arm A concurrency**: `K <= 3` (all 3 Arm A slots fit in one wave).
    - **Arm B concurrency**: **strictly `K = 1`** (serial execution — avoids `lore` daemon `embedding.busy`).
    - **Single-layer sandbox (NO double-sandbox nesting)**: Outer `bwrap --unshare-all` provides offline isolation; inner Codex runs with `codex exec --dangerously-bypass-approvals-and-sandbox`. Align `lore` daemon and client in the same namespace with writable state/cache/log/trace/socket paths inside `bwrap`.
    - **Arm B Stage 0 Preflight**: Must verify `lore query --require-complete` + `lore get` **from inside the exact Codex tool execution layer** (`exit 0`, `coverage: complete`, `215` vectors, `0` `backend.state-invalid` / `backend.failed` / trace write errors) BEFORE starting any Arm B model slot.
