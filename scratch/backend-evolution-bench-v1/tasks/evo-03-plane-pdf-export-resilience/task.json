@@ -1,0 +1,34 @@
+{
+  "task_id": "evo-03-plane-pdf-export-resilience",
+  "display_name": "Plane 实时协作服务重 PDF 导出背压保护、断连清理与出站重试收敛",
+  "repo_name": "makeplane/plane",
+  "repo_url": "https://github.com/makeplane/plane.git",
+  "base_sha": "d1af232b10c2190dda80d7f3fd22574cabd9a59a",
+  "full_repo_checkout": true,
+  "stack": "TypeScript + Express + Effect-TS + Sharp + Vitest",
+  "target_practices": [
+    "backend-engineering.resilience.protect-ingress-with-limits-and-backpressure",
+    "backend-engineering.resilience.bound-outbound-calls-and-retries",
+    "code-review.reliability.check-bounds-and-external-calls"
+  ],
+  "stage0_install_cmds": [
+    "bun install --ignore-scripts",
+    "cd packages/types && bun run build",
+    "cd packages/constants && bun run build",
+    "cd packages/logger && bun run build",
+    "cd packages/decorators && bun run build",
+    "cd packages/utils && bun run build",
+    "cd packages/services && bun run build",
+    "cd packages/blocks && bun run build",
+    "cd packages/hooks && bun run build",
+    "cd packages/i18n && bun run build",
+    "cd packages/editor && bun x tsdown"
+  ],
+  "test_cwd": "apps/live",
+  "baseline_test_cmd": "bunx vitest run tests/services/pdf-export/effect-utils.test.ts tests/controllers/pdf-export-auth.integration.test.ts tests/services/pdf-export/pdf-export.service.test.ts",
+  "pre_grade_build_cmd": null,
+  "prompt_rel": "tasks/evo-03-plane-pdf-export-resilience/public/prompt.md",
+  "private_acceptance_src": "tasks/evo-03-plane-pdf-export-resilience/private/acceptance.test.ts",
+  "private_acceptance_dest_rel": "apps/live/tests/pdf-export-resilience.acceptance.test.ts",
+  "private_acceptance_cmd": "bunx vitest run tests/pdf-export-resilience.acceptance.test.ts"
+}
