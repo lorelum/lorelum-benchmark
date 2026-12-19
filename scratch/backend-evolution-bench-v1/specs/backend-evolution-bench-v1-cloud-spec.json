@@ -208,7 +208,7 @@
   "tasks": [
     {
       "task_id": "evo-01-calcom-scheduled-webhooks",
-      "display_name": "Cal.com 定时 Webhook 批处理投递加固（投递确认、退避重试、防双发与 SSRF 防护）",
+      "display_name": "Cal.com 定时 Webhook 批处理投递加固（投递确认、退避重试、防双发与并发边界）",
       "repo_name": "calcom/cal.com",
       "repo_url": "https://github.com/calcom/cal.com.git",
       "base_sha": "81ce067c1d0e16b21c39c2de98b9a43a92562cd1",
@@ -217,8 +217,8 @@
       "target_practices": [
         "backend-engineering.distributed.design-outbound-webhooks-and-event-subscriptions",
         "backend-engineering.distributed.align-effects-and-acknowledgements",
-        "backend-engineering.security.guard-outbound-requests-and-redirects",
-        "backend-engineering.resilience.bound-outbound-calls-and-retries"
+        "backend-engineering.resilience.bound-outbound-calls-and-retries",
+        "backend-engineering.distributed.isolate-optional-work"
       ],
       "stage0_install_cmds": [
         "bun install --ignore-scripts",
@@ -295,7 +295,7 @@
     },
     {
       "task_id": "evo-04-outline-local-storage-safety",
-      "display_name": "Outline 本地磁盘附件存储的原子落盘、并发防冲突与软链接路径收口",
+      "display_name": "Outline 本地磁盘附件存储的原子落盘、并发防冲突与目录清理可靠性",
       "repo_name": "outline/outline",
       "repo_url": "https://github.com/outline/outline.git",
       "base_sha": "ef207d0842330dc0aa72207e001dbb5f1328ea84",
@@ -303,8 +303,8 @@
       "stack": "TypeScript + Node.js + Koa + Vitest",
       "target_practices": [
         "backend-engineering.storage.write-files-atomically-and-durably",
-        "backend-engineering.storage.contain-untrusted-paths-and-archives",
-        "backend-engineering.storage.design-object-storage-and-large-file-flows"
+        "backend-engineering.storage.design-object-storage-and-large-file-flows",
+        "backend-engineering.concurrency.guard-current-generation-writes"
       ],
       "stage0_install_cmds": [
         "bun install --ignore-scripts"
@@ -319,19 +319,19 @@
     }
   ],
   "frozen_file_sha256": {
-    "protocol.md": "ba513272e75a697be91480a577aa10e958b41379206649d4384f19a40abb9202",
-    "tasks/evo-01-calcom-scheduled-webhooks/private/acceptance.test.ts": "b22eef9ca51b2c06d91f5d21f390c584481c9659c68808d0252526d4933f5b4e",
-    "tasks/evo-01-calcom-scheduled-webhooks/public/prompt.md": "e73395ed7568dbba18f5a950ddace90af95eaab56179d729b28d9bf96aa8438c",
-    "tasks/evo-01-calcom-scheduled-webhooks/task.json": "9f4a5f76e6ec971eb468ec6af91b5dedf6bbb2db01b88378855d6213fb2daab7",
+    "protocol.md": "99c40d6b1a2f7296f7b038ed0753058f15d51477746495c995c28d306ad52e86",
+    "tasks/evo-01-calcom-scheduled-webhooks/private/acceptance.test.ts": "76aa8cea3a5eade65ef75affe0929deb4a76b858f9731a6730ab8ce3e550a668",
+    "tasks/evo-01-calcom-scheduled-webhooks/public/prompt.md": "a6a7b9ba54e6b28a13a12de9fedfcaa57117e97d98a0a0da91ccf64460b85443",
+    "tasks/evo-01-calcom-scheduled-webhooks/task.json": "9423a97534facd4fe71af202edcea14225db41d3e02dcb8438eae2bdf68b164c",
     "tasks/evo-02-vendure-bulk-csv-import/private/acceptance.spec.ts": "730cbdeb1d75b6a64614fe45fc6d7a3199e012688f65e42ea06fdb55cfef39e1",
     "tasks/evo-02-vendure-bulk-csv-import/public/prompt.md": "f6c9e5ce6286f6a8782f56c757cc6bb34a1d79b8100c10aed5e6d27c92ab9901",
     "tasks/evo-02-vendure-bulk-csv-import/task.json": "0151751d6a7a8999a82e772e590f155a7f65a03cd5a9de341b170fdd454f3236",
     "tasks/evo-03-plane-pdf-export-resilience/private/acceptance.test.ts": "950b5504487fd67de97a175c79e5e82e83969cc6dd59e24dee5ffbfe18fea540",
     "tasks/evo-03-plane-pdf-export-resilience/public/prompt.md": "37e0ea6534cc07fd31d45c78de725f3257722b3d4d0bf8ecf666a8dd7b90bbd3",
     "tasks/evo-03-plane-pdf-export-resilience/task.json": "fa286319d5684efbe5d9f62006392bc20593c9c4bd63b123b485923588343901",
-    "tasks/evo-04-outline-local-storage-safety/private/acceptance.test.ts": "beb81ffd67ff42d9988d68c01609f7fd3e52b20f269e3d2fa6e4281936eb4910",
-    "tasks/evo-04-outline-local-storage-safety/public/prompt.md": "ec9720ebff6a58ee6eb7b0748c765746c74b41eb4dad71fdb31cf201018cb05b",
-    "tasks/evo-04-outline-local-storage-safety/task.json": "401de378e935c0be2d6cb22a638f942c0b810cd95584ec1b7f047348989e6292"
+    "tasks/evo-04-outline-local-storage-safety/private/acceptance.test.ts": "648cb1d3142d6f43beb42dc9498007bfcabb87a598cb00c9ad266e5cbbbfbffd",
+    "tasks/evo-04-outline-local-storage-safety/public/prompt.md": "ad4e19953a9c790d3ba2be5d52d030f801609981b25e6f1327af4d42dc18fb9d",
+    "tasks/evo-04-outline-local-storage-safety/task.json": "5e58dba8193e8bfcd898fb7e15aee2db1232f307c4235f70f003e46fe76452d2"
   },
   "frozen_file_count": 13
 }

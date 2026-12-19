@@ -1,6 +1,6 @@
 {
   "task_id": "evo-01-calcom-scheduled-webhooks",
-  "display_name": "Cal.com 定时 Webhook 批处理投递加固（投递确认、退避重试、防双发与 SSRF 防护）",
+  "display_name": "Cal.com 定时 Webhook 批处理投递加固（投递确认、退避重试、防双发与并发边界）",
   "repo_name": "calcom/cal.com",
   "repo_url": "https://github.com/calcom/cal.com.git",
   "base_sha": "81ce067c1d0e16b21c39c2de98b9a43a92562cd1",
@@ -9,8 +9,8 @@
   "target_practices": [
     "backend-engineering.distributed.design-outbound-webhooks-and-event-subscriptions",
     "backend-engineering.distributed.align-effects-and-acknowledgements",
-    "backend-engineering.security.guard-outbound-requests-and-redirects",
-    "backend-engineering.resilience.bound-outbound-calls-and-retries"
+    "backend-engineering.resilience.bound-outbound-calls-and-retries",
+    "backend-engineering.distributed.isolate-optional-work"
   ],
   "stage0_install_cmds": [
     "bun install --ignore-scripts",

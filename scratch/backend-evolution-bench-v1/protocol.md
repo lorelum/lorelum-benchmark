@@ -3,7 +3,7 @@
 ## 1. Objective
 Evaluate real-world backend engineering value of **Official Lorelum (`0.1.0-alpha.8` + latest 10 official Packs @ `lorelum/lorelum-packs` `387c155`, 215 practices)** against **Native Clean Codex (`0.131.0`)** — and optionally popular Agent Skills (`C`: `obra/superpowers`, `D`: `addyosmani/agent-skills`, `E`: curated 6 `mattpocock/skills`) — on **4 full, unmodified production OSS repositories** (`calcom/cal.com`, `vendure-ecommerce/vendure`, `makeplane/plane`, `outline/outline`).
 
-All 4 tasks are **real existing messy-subsystem reliability & security evolutions** (zero greenfield modules, zero single-point bug-fix PRs, zero invented API signatures, natural human-engineer ticket prompts).
+All 4 tasks are **real existing messy-subsystem reliability, concurrency, and resource-bounds evolutions** (zero greenfield modules, zero single-point bug-fix PRs, zero invented API signatures, zero security-exploit reproduction, natural human-engineer ticket prompts).
 
 ## 2. Rollout Discipline (Token Protection)
 1. **Phase 1 — 8-Slot Pilot (`A` vs `B` only)**:

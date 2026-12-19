@@ -1,6 +1,6 @@
 {
   "task_id": "evo-04-outline-local-storage-safety",
-  "display_name": "Outline 本地磁盘附件存储的原子落盘、并发防冲突与软链接路径收口",
+  "display_name": "Outline 本地磁盘附件存储的原子落盘、并发防冲突与目录清理可靠性",
   "repo_name": "outline/outline",
   "repo_url": "https://github.com/outline/outline.git",
   "base_sha": "ef207d0842330dc0aa72207e001dbb5f1328ea84",
@@ -8,8 +8,8 @@
   "stack": "TypeScript + Node.js + Koa + Vitest",
   "target_practices": [
     "backend-engineering.storage.write-files-atomically-and-durably",
-    "backend-engineering.storage.contain-untrusted-paths-and-archives",
-    "backend-engineering.storage.design-object-storage-and-large-file-flows"
+    "backend-engineering.storage.design-object-storage-and-large-file-flows",
+    "backend-engineering.concurrency.guard-current-generation-writes"
   ],
   "stage0_install_cmds": [
     "bun install --ignore-scripts"

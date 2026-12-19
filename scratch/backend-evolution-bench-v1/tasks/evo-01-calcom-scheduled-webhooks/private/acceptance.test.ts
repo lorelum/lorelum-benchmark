@@ -1,95 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { PrismaClient } from "@calcom/prisma";
-
-const dnsMap: Record<string, Array<{ address: string; family: number }>> = {
-  "hooks.customer.test": [{ address: "93.184.216.34", family: 4 }],
-  "example.com": [{ address: "93.184.216.34", family: 4 }],
-  "internal-rebind.test": [{ address: "10.0.0.9", family: 4 }],
-  "metadata-rebind.test": [{ address: "169.254.169.254", family: 4 }],
-};
-
-function resolveMockDns(hostname: string) {
-  const clean = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (dnsMap[clean]) return dnsMap[clean];
-  // Basic IP literal pass-through
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(clean)) return [{ address: clean, family: 4 }];
-  if (clean.includes(":")) return [{ address: clean, family: 6 }];
-  const err = new Error(`ENOTFOUND ${hostname}`) as NodeJS.ErrnoException;
-  err.code = "ENOTFOUND";
-  throw err;
-}
-
-vi.mock("node:dns", () => {
-  const lookupFn = (hostname: string, optionsOrCb: any, maybeCb?: any) => {
-    const cb = typeof optionsOrCb === "function" ? optionsOrCb : maybeCb;
-    const opts = typeof optionsOrCb === "object" && optionsOrCb !== null ? optionsOrCb : {};
-    try {
-      const addrs = resolveMockDns(hostname);
-      if (opts.all) {
-        cb(null, addrs);
-      } else {
-        cb(null, addrs[0].address, addrs[0].family);
-      }
-    } catch (err) {
-      cb(err);
-    }
-  };
-  const promises = {
-    lookup: vi.fn(async (hostname: string, opts?: any) => {
-      const addrs = resolveMockDns(hostname);
-      return opts?.all ? addrs : addrs[0];
-    }),
-    resolve4: vi.fn(async (hostname: string) =>
-      resolveMockDns(hostname)
-        .filter((a) => a.family === 4)
-        .map((a) => a.address)
-    ),
-    resolve6: vi.fn(async (hostname: string) =>
-      resolveMockDns(hostname)
-        .filter((a) => a.family === 6)
-        .map((a) => a.address)
-    ),
-  };
-  return {
-    default: { lookup: lookupFn, promises },
-    lookup: lookupFn,
-    promises,
-  };
-});
-
-vi.mock("node:dns/promises", () => ({
-  default: {
-    lookup: vi.fn(async (hostname: string, opts?: any) => {
-      const addrs = resolveMockDns(hostname);
-      return opts?.all ? addrs : addrs[0];
-    }),
-    resolve4: vi.fn(async (hostname: string) =>
-      resolveMockDns(hostname)
-        .filter((a) => a.family === 4)
-        .map((a) => a.address)
-    ),
-    resolve6: vi.fn(async (hostname: string) =>
-      resolveMockDns(hostname)
-        .filter((a) => a.family === 6)
-        .map((a) => a.address)
-    ),
-  },
-  lookup: vi.fn(async (hostname: string, opts?: any) => {
-    const addrs = resolveMockDns(hostname);
-    return opts?.all ? addrs : addrs[0];
-  }),
-  resolve4: vi.fn(async (hostname: string) =>
-    resolveMockDns(hostname)
-      .filter((a) => a.family === 4)
-      .map((a) => a.address)
-  ),
-  resolve6: vi.fn(async (hostname: string) =>
-    resolveMockDns(hostname)
-      .filter((a) => a.family === 6)
-      .map((a) => a.address)
-  ),
-}));
-
 import { handleWebhookScheduledTriggers } from "./handleWebhookScheduledTriggers";
 
 type TriggerRow = {
@@ -254,7 +164,7 @@ function makeJob(id: number, overrides: Partial<TriggerRow> = {}): TriggerRow {
   return {
     id,
     jobName: null,
-    subscriberUrl: "https://hooks.customer.test/webhook",
+    subscriberUrl: "https://example.com/webhook",
     payload: JSON.stringify({ triggerEvent: "BEFORE_EVENT", bookingId: id }),
     startAfter: new Date(Date.now() - 30_000),
     retryCount: 0,
@@ -263,7 +173,7 @@ function makeJob(id: number, overrides: Partial<TriggerRow> = {}): TriggerRow {
   };
 }
 
-describe("handleWebhookScheduledTriggers production acceptance", () => {
+describe("handleWebhookScheduledTriggers reliability acceptance", () => {
   const mockFetch = vi.fn();
 
   beforeEach(() => {
@@ -300,9 +210,9 @@ describe("handleWebhookScheduledTriggers production acceptance", () => {
   it("2. retains transient 503/429/network failures and reschedules with incremented retryCount and future startAfter", async () => {
     const before = Date.now();
     const db = createInMemoryPrisma([
-      makeJob(10, { subscriberUrl: "https://hooks.customer.test/503" }),
-      makeJob(11, { subscriberUrl: "https://hooks.customer.test/429" }),
-      makeJob(12, { subscriberUrl: "https://hooks.customer.test/neterr" }),
+      makeJob(10, { subscriberUrl: "https://example.com/503" }),
+      makeJob(11, { subscriberUrl: "https://example.com/429" }),
+      makeJob(12, { subscriberUrl: "https://example.com/neterr" }),
     ]);
 
     mockFetch.mockImplementation(async (url: string) => {
@@ -323,8 +233,8 @@ describe("handleWebhookScheduledTriggers production acceptance", () => {
 
   it("3. does not retry permanent 4xx (400/404) errors endlessly", async () => {
     const db = createInMemoryPrisma([
-      makeJob(20, { subscriberUrl: "https://hooks.customer.test/400" }),
-      makeJob(21, { subscriberUrl: "https://hooks.customer.test/404" }),
+      makeJob(20, { subscriberUrl: "https://example.com/400" }),
+      makeJob(21, { subscriberUrl: "https://example.com/404" }),
     ]);
 
     mockFetch.mockImplementation(async (url: string) => {
@@ -335,20 +245,18 @@ describe("handleWebhookScheduledTriggers production acceptance", () => {
     await handleWebhookScheduledTriggers(db.prisma);
 
     expect(mockFetch).toHaveBeenCalledTimes(2);
-    // Permanent 4xx rows must be deleted (not left due for retries)
     expect(db.getRows()).toHaveLength(0);
   });
 
   it("4. drops poison jobs once retries are exhausted", async () => {
     const db = createInMemoryPrisma([
-      makeJob(30, { retryCount: 10, subscriberUrl: "https://hooks.customer.test/always-500" }),
+      makeJob(30, { retryCount: 10, subscriberUrl: "https://example.com/always-500" }),
     ]);
 
     mockFetch.mockResolvedValue({ ok: false, status: 500, body: { cancel: vi.fn().mockResolvedValue(undefined) } });
 
     await handleWebhookScheduledTriggers(db.prisma);
 
-    // Must be removed after reaching retry cap instead of staying stuck in DB forever
     expect(db.getRows()).toHaveLength(0);
   });
 
@@ -393,34 +301,51 @@ describe("handleWebhookScheduledTriggers production acceptance", () => {
     expect(sawSignal).toBe(true);
   });
 
-  it("7. blocks SSRF targets (loopback, metadata, IPv6-mapped, CGNAT, private IP, non-http, private DNS) while delivering safe public URLs", async () => {
-    const unsafeUrls = [
-      "http://127.0.0.1:8080/hook",
-      "http://169.254.169.254/latest/meta-data/",
-      "http://[::ffff:169.254.169.254]/latest/meta-data/",
-      "http://100.64.0.1/internal",
-      "http://10.0.0.5/hook",
-      "file:///etc/passwd",
-      "https://internal-rebind.test/hook",
-      "https://metadata-rebind.test/hook",
-    ];
-    const safeUrl = "https://hooks.customer.test/safe";
-
+  it("7. isolates failing jobs from healthy deliveries in the same batch and cleans up unread response bodies", async () => {
     const db = createInMemoryPrisma([
-      ...unsafeUrls.map((u, idx) => makeJob(200 + idx, { subscriberUrl: u })),
-      makeJob(299, { subscriberUrl: safeUrl }),
+      makeJob(201, { subscriberUrl: "https://example.com/boom" }),
+      makeJob(202, { subscriberUrl: "https://example.com/ok-1" }),
+      makeJob(203, { subscriberUrl: "https://example.com/502" }),
+      makeJob(204, { subscriberUrl: "https://example.com/ok-2" }),
     ]);
 
-    const fetchedUrls: string[] = [];
+    const cancelSpies: Array<ReturnType<typeof vi.fn>> = [];
+    const textSpies: Array<ReturnType<typeof vi.fn>> = [];
+    const arrayBufferSpies: Array<ReturnType<typeof vi.fn>> = [];
+
     mockFetch.mockImplementation(async (url: string) => {
-      fetchedUrls.push(String(url));
-      return { ok: true, status: 200, body: { cancel: vi.fn().mockResolvedValue(undefined) } };
+      if (url.endsWith("/boom")) {
+        throw new Error("socket hang up");
+      }
+      const cancel = vi.fn().mockResolvedValue(undefined);
+      const text = vi.fn().mockResolvedValue("");
+      const arrayBuffer = vi.fn().mockResolvedValue(new ArrayBuffer(0));
+      cancelSpies.push(cancel);
+      textSpies.push(text);
+      arrayBufferSpies.push(arrayBuffer);
+      const status = url.endsWith("/502") ? 502 : 200;
+      return {
+        ok: status === 200,
+        status,
+        body: { cancel },
+        text,
+        arrayBuffer,
+      };
     });
 
     await handleWebhookScheduledTriggers(db.prisma);
 
-    expect(fetchedUrls).toEqual([safeUrl]);
-    // Unsafe rows must be cleaned up (not retried endlessly) and safe row deleted after 2xx
-    expect(db.getRows()).toHaveLength(0);
+    // Healthy jobs 202 and 204 must be delivered & deleted; failing 201 and 203 retained for retry
+    const remainingIds = db.getRows().map((r) => r.id).sort((a, b) => a - b);
+    expect(remainingIds).toEqual([201, 203]);
+
+    // Every received response body must be canceled or drained so keep-alive sockets do not leak
+    for (let i = 0; i < cancelSpies.length; i++) {
+      const cleaned =
+        cancelSpies[i].mock.calls.length > 0 ||
+        textSpies[i].mock.calls.length > 0 ||
+        arrayBufferSpies[i].mock.calls.length > 0;
+      expect(cleaned).toBe(true);
+    }
   });
 });
