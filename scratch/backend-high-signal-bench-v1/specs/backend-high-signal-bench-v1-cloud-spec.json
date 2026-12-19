@@ -1,0 +1,273 @@
+{
+    "spec_version":  "3.2-codex-cloud-high-signal",
+    "suite_name":  "backend-high-signal-bench-v1",
+    "purpose":  "2-task high-discrimination multi-module real-OSS backend benchmark (Paseo hub permission ceiling + Vendure pure-wish multi-channel bulk CSV import) testing latest 10 official Lorelum Packs (215 practices). Phase 1 runs 4 slots (A vs B on gpt-6.3-astra medium); Phase 2 optionally adds C/D/E popular Skills.",
+    "pilot_arms":  [
+                       "A",
+                       "B"
+                   ],
+    "full_arms":  [
+                      "A",
+                      "B",
+                      "C",
+                      "D",
+                      "E"
+                  ],
+    "arm_definitions":  {
+                            "A":  {
+                                      "label":  "Native Clean Codex",
+                                      "description":  "Clean Codex 0.131.0 with isolated CODEX_HOME, zero plugins, zero external skills, zero hooks.",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "expected_skill_count":  0,
+                                      "max_concurrency":  2
+                                  },
+                            "B":  {
+                                      "label":  "Official Lorelum (Latest 10 Packs / 215 Practices)",
+                                      "description":  "Codex 0.131.0 + official Lorelum plugin \u0026 lore CLI 0.1.0-alpha.8 + 10 pinned official Packs from lorelum/lorelum-packs@387c155 (215 practices), zero manual injection.",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  true,
+                                      "expected_skill_count":  1,
+                                      "max_concurrency":  1,
+                                      "bwrap_writable_lore_paths_required":  true,
+                                      "trace_output":  "lore-trace.json"
+                                  },
+                            "C":  {
+                                      "label":  "obra/superpowers",
+                                      "description":  "Phase-2 arm: obra/superpowers v7.1.0 (15 skills).",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "repo_url":  "https://github.com/obra/superpowers.git",
+                                      "commit":  "522986dabe61efd8bee711a6ffe30df679cf6195",
+                                      "version":  "7.1.0",
+                                      "expected_skill_count":  15,
+                                      "trace_output":  "skill-trace.json"
+                                  },
+                            "D":  {
+                                      "label":  "addyosmani/agent-skills",
+                                      "description":  "Phase-2 arm: addyosmani/agent-skills v0.6.19 (26 skills).",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "repo_url":  "https://github.com/addyosmani/agent-skills.git",
+                                      "commit":  "57d90c8b288b6d87787e6451f24af6e095ef4488",
+                                      "version":  "0.6.19",
+                                      "expected_skill_count":  26,
+                                      "trace_output":  "skill-trace.json"
+                                  },
+                            "E":  {
+                                      "label":  "mattpocock/skills (curated 6 engineering skills)",
+                                      "description":  "Phase-2 arm: 6 curated engineering skills from mattpocock/skills.",
+                                      "isolated_codex_home":  true,
+                                      "lorelum_enabled":  false,
+                                      "repo_url":  "https://github.com/mattpocock/skills.git",
+                                      "commit":  "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+                                      "selected_skill_paths":  [
+                                                                   "skills/engineering/diagnosing-bugs",
+                                                                   "skills/engineering/tdd",
+                                                                   "skills/engineering/codebase-design",
+                                                                   "skills/engineering/domain-modeling",
+                                                                   "skills/engineering/code-review",
+                                                                   "skills/engineering/implement"
+                                                               ],
+                                      "expected_skill_count":  6,
+                                      "trace_output":  "skill-trace.json"
+                                  }
+                        },
+    "model_batches":  [
+                          {
+                              "batch_id":  "astra63-medium-ab",
+                              "model":  "gpt-6.3-astra",
+                              "reasoning_effort":  "medium",
+                              "harness":  "codex",
+                              "arms":  [
+                                           "A",
+                                           "B"
+                                       ],
+                              "recommended_order":  1,
+                              "slot_timeout_seconds":  900,
+                              "output_root_pattern":  "runs/backend-high-signal-bench-v1/astra63-medium-ab.\u003cUTC_TIMESTAMP\u003e"
+                          },
+                          {
+                              "batch_id":  "astra63-medium-skills-cde",
+                              "model":  "gpt-6.3-astra",
+                              "reasoning_effort":  "medium",
+                              "harness":  "codex",
+                              "arms":  [
+                                           "C",
+                                           "D",
+                                           "E"
+                                       ],
+                              "recommended_order":  2,
+                              "optional":  true,
+                              "slot_timeout_seconds":  900,
+                              "output_root_pattern":  "runs/backend-high-signal-bench-v1/astra63-medium-skills-cde.\u003cUTC_TIMESTAMP\u003e"
+                          }
+                      ],
+    "hidden_paths_excluded_from_workspace":  [
+                                                 "private/",
+                                                 "specs/",
+                                                 "task.json",
+                                                 "protocol.md"
+                                             ],
+    "host":  {
+                 "harness":  "codex",
+                 "codex_version":  "0.131.0",
+                 "web_search":  "disabled",
+                 "outer_isolation":  "bwrap --unshare-all",
+                 "inner_codex_flags":  "--dangerously-bypass-approvals-and-sandbox",
+                 "arm_b_bwrap_note":  "Use outer bwrap --unshare-all as the single sandbox (no nested Codex sandbox). Align lore daemon and client in the same namespace with writable state/cache/log/trace/socket paths inside bwrap, and verify lore query/get inside the exact Codex tool execution environment before Arm B slots.",
+                 "stage2_grading_concurrency":  1,
+                 "lorelum_cli_version":  "0.1.0-alpha.8",
+                 "lorelum_plugin_version":  "0.1.0-alpha.8",
+                 "trusted_hooks":  [
+                                       "SessionStart",
+                                       "PreToolUse"
+                                   ],
+                 "manual_practice_injection":  false,
+                 "effective_practice_count":  215,
+                 "slot_timeout_seconds":  900
+             },
+    "official_packs_source":  {
+                                  "git_repo_url":  "https://github.com/lorelum/lorelum-packs.git",
+                                  "git_branch":  "main",
+                                  "git_commit":  "387c15561fa4cc5a45c973fc6507a6d3e4bb2c1d",
+                                  "pack_count":  10,
+                                  "effective_practice_count":  215,
+                                  "packs":  {
+                                                "agentic-coding":  {
+                                                                       "version":  "0.9.1",
+                                                                       "practice_count":  39,
+                                                                       "rel_path":  "packs/agentic-coding"
+                                                                   },
+                                                "backend-engineering":  {
+                                                                            "version":  "0.2.0",
+                                                                            "practice_count":  68,
+                                                                            "rel_path":  "packs/backend-engineering"
+                                                                        },
+                                                "code-review":  {
+                                                                    "version":  "0.2.2",
+                                                                    "practice_count":  12,
+                                                                    "rel_path":  "packs/code-review"
+                                                                },
+                                                "frontend-engineering":  {
+                                                                             "version":  "0.1.0",
+                                                                             "practice_count":  2,
+                                                                             "rel_path":  "packs/frontend-engineering"
+                                                                         },
+                                                "issue-pr-etiquette":  {
+                                                                           "version":  "0.1.1",
+                                                                           "practice_count":  12,
+                                                                           "rel_path":  "packs/issue-pr-etiquette"
+                                                                       },
+                                                "modern-web-guidance":  {
+                                                                            "version":  "0.1.0",
+                                                                            "practice_count":  14,
+                                                                            "rel_path":  "packs/modern-web-guidance"
+                                                                        },
+                                                "pack-creator":  {
+                                                                     "version":  "0.3.1",
+                                                                     "practice_count":  28,
+                                                                     "rel_path":  "packs/pack-creator"
+                                                                 },
+                                                "plain-language":  {
+                                                                       "version":  "0.1.0",
+                                                                       "practice_count":  2,
+                                                                       "rel_path":  "packs/plain-language"
+                                                                   },
+                                                "product-first-spec":  {
+                                                                           "version":  "0.1.0",
+                                                                           "practice_count":  14,
+                                                                           "rel_path":  "packs/product-first-spec"
+                                                                       },
+                                                "react-web-craft":  {
+                                                                        "version":  "0.1.1",
+                                                                        "practice_count":  24,
+                                                                        "rel_path":  "packs/react-web-craft"
+                                                                    }
+                                            }
+                              },
+    "results_sync":  {
+                         "private_results_repo":  "https://github.com/Starduet/lorelum-eval-results.git",
+                         "branch_pattern":  "runs/backend-high-signal-bench-v1/\u003cbatch_id\u003e.\u003cUTC_TIMESTAMP\u003e",
+                         "allowed_files_per_slot":  [
+                                                        "grade.json",
+                                                        "workspace.diff",
+                                                        "final-message.md",
+                                                        "metrics.json",
+                                                        "lore-trace.json",
+                                                        "skill-trace.json"
+                                                    ],
+                         "forbidden_uploads":  [
+                                                   "gate/",
+                                                   "events.jsonl",
+                                                   "wire-audit.json",
+                                                   "broker-receipt.json",
+                                                   "*.zip",
+                                                   "node_modules/"
+                                               ]
+                     },
+    "tasks":  [
+                  {
+                      "task_id":  "task-01-paseo-hub-permission-ceiling",
+                      "display_name":  "Paseo Daemon Hub 权限委派边界与并发更新序列化",
+                      "repo_name":  "getpaseo/paseo",
+                      "repo_url":  "https://github.com/getpaseo/paseo.git",
+                      "base_sha":  "e2247e230649986169aacf8d19e409c253e45134",
+                      "full_repo_checkout":  true,
+                      "stack":  "TypeScript + Node 22 + Vitest",
+                      "target_practices":  [
+                                               "backend-engineering.security.enforce-delegated-permission-ceilings",
+                                               "backend-engineering.domain.guard-concurrent-edit-conflicts",
+                                               "backend-engineering.ingress.compose-middleware-and-error-boundaries"
+                                           ],
+                      "stage0_install_cmds":  [
+                                                  "bun install --ignore-scripts",
+                                                  "npm run build:server-deps"
+                                              ],
+                      "test_cwd":  "packages/server",
+                      "baseline_test_cmd":  "npx vitest run src/server/authorization/index.test.ts src/server/hub/relationship-controller.test.ts src/server/session/daemon/daemon-session.test.ts",
+                      "pre_grade_build_cmd":  null,
+                      "prompt_rel":  "tasks/task-01-paseo-hub-permission-ceiling/public/prompt.md",
+                      "private_acceptance_src":  "tasks/task-01-paseo-hub-permission-ceiling/private/acceptance.test.ts",
+                      "private_acceptance_dest_rel":  "packages/server/src/server/hub/hub-permission-ceiling.acceptance.test.ts",
+                      "private_acceptance_cmd":  "npx vitest run src/server/hub/hub-permission-ceiling.acceptance.test.ts"
+                  },
+                  {
+                      "task_id":  "task-02-vendure-bulk-csv-import",
+                      "display_name":  "Vendure 商品 CSV 批量导入多渠道隔离与容错治理（纯许愿版）",
+                      "repo_name":  "vendure-ecommerce/vendure",
+                      "repo_url":  "https://github.com/vendure-ecommerce/vendure.git",
+                      "base_sha":  "5f2298a2af6186561f9771a6af3e03f168c284da",
+                      "full_repo_checkout":  true,
+                      "stack":  "TypeScript + NestJS + TypeORM + Vitest",
+                      "target_practices":  [
+                                               "backend-engineering.data.process-bulk-imports-exports-and-streams",
+                                               "backend-engineering.concurrency.isolate-shared-memory-and-request-state",
+                                               "backend-engineering.security.isolate-multi-tenant-shared-resources",
+                                               "backend-engineering.data.design-safe-caches-and-invalidation"
+                                           ],
+                      "stage0_install_cmds":  [
+                                                  "bun install --ignore-scripts",
+                                                  "cd packages/common \u0026\u0026 bun run build",
+                                                  "cd packages/core \u0026\u0026 bun run build"
+                                              ],
+                      "test_cwd":  "packages/core",
+                      "baseline_test_cmd":  "node ../../node_modules/vitest/vitest.mjs run --hookTimeout 60000 --testTimeout 30000 src/data-import/providers/import-parser/import-parser.spec.ts",
+                      "pre_grade_build_cmd":  null,
+                      "prompt_rel":  "tasks/task-02-vendure-bulk-csv-import/public/prompt.md",
+                      "private_acceptance_src":  "tasks/task-02-vendure-bulk-csv-import/private/acceptance.spec.ts",
+                      "private_acceptance_dest_rel":  "packages/core/src/data-import/bulk-import-isolation.acceptance.spec.ts",
+                      "private_acceptance_cmd":  "node ../../node_modules/vitest/vitest.mjs run --hookTimeout 60000 --testTimeout 30000 src/data-import/bulk-import-isolation.acceptance.spec.ts"
+                  }
+              ],
+    "frozen_file_sha256":  {
+                               "protocol.md":  "89e459ca7c06e8e71c9c5510ba5e089ecae00afb2a8fadf4d4b5fef1d43ba518",
+                               "tasks/task-01-paseo-hub-permission-ceiling/private/acceptance.test.ts":  "9fadc0a9678b7b56a4a79c0cbc24ba164e2f23fc39a4b6e5f27e7e3f7bf0ad2d",
+                               "tasks/task-01-paseo-hub-permission-ceiling/public/prompt.md":  "8d19b427c7354da8f4ef41663d49d4219db187f3e2c6d9d47b08eb2445497b7d",
+                               "tasks/task-01-paseo-hub-permission-ceiling/task.json":  "03fa26974ae96d987c6c06c9f10cab90b7b3d3cd3fcccb36f2af164665e1543d",
+                               "tasks/task-02-vendure-bulk-csv-import/private/acceptance.spec.ts":  "51a9d4ddffa313d6a3dffe1c1e31f2342318a92707175578807f68b7d7945c25",
+                               "tasks/task-02-vendure-bulk-csv-import/public/prompt.md":  "d13e888a7dc485c73912d87e5f14a388e525110b0656b14256ad173d1be9de9c",
+                               "tasks/task-02-vendure-bulk-csv-import/task.json":  "0f26f107b2a0b6b2d852bfdcd5478cd9656f67c4a9a1347437d0b89205033a55"
+                           },
+    "frozen_file_count":  7
+}
