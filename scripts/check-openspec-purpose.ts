@@ -24,25 +24,31 @@ export function purposeFailures(specs: Iterable<StableSpecSource>): string[] {
       failures.push(`${spec.path}: missing or empty ## Purpose section`);
       continue;
     }
-    if (generatedPurpose.test(purpose)) failures.push(`${spec.path}: Purpose still uses the generated archive placeholder`);
+    if (generatedPurpose.test(purpose))
+      failures.push(`${spec.path}: Purpose still uses the generated archive placeholder`);
   }
   return failures;
 }
 
 function changedStableSpecPaths(baseRevision: string): string[] {
-  const result = Bun.spawnSync([
-    "git",
-    "diff",
-    "--name-only",
-    "--diff-filter=ACMR",
-    `${baseRevision}...HEAD`,
-    "--",
-    "openspec/specs"
-  ], { stdout: "pipe", stderr: "pipe" });
+  const result = Bun.spawnSync(
+    [
+      "git",
+      "diff",
+      "--name-only",
+      "--diff-filter=ACMR",
+      `${baseRevision}...HEAD`,
+      "--",
+      "openspec/specs",
+    ],
+    { stdout: "pipe", stderr: "pipe" },
+  );
 
   if (result.exitCode !== 0) {
     const detail = new TextDecoder().decode(result.stderr).trim();
-    throw new Error(`Could not list changed stable specs from ${baseRevision}: ${detail || "git diff failed"}`);
+    throw new Error(
+      `Could not list changed stable specs from ${baseRevision}: ${detail || "git diff failed"}`,
+    );
   }
 
   return new TextDecoder()
@@ -60,7 +66,9 @@ async function main(): Promise<void> {
   }
 
   const paths = changedStableSpecPaths(baseRevision);
-  const specs = await Promise.all(paths.map(async (path) => ({ path, content: await readFile(path, "utf8") })));
+  const specs = await Promise.all(
+    paths.map(async (path) => ({ path, content: await readFile(path, "utf8") })),
+  );
   const failures = purposeFailures(specs);
   if (failures.length === 0) {
     console.log(`OpenSpec Purpose guard passed for ${paths.length} changed stable spec(s).`);

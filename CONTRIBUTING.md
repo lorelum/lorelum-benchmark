@@ -40,7 +40,10 @@ cd lorelum-benchmark
 bun install --frozen-lockfile
 
 # Required fast validation (matches CI workspace & openspec-governance jobs)
-bun run check:runtime          # If your local Node differs from 26.13.0, use `-- --manifest-only` for docs/contract checks
+bun run check:runtime          # Local mode warns on non-26.13.0 Node; CI enforces exact versions with `-- --strict-host`
+bun run typecheck
+bun run lint
+bun run fmt:check
 bun run validate
 bun run test:contracts:core
 bun run validate:openspec

@@ -8,9 +8,11 @@ async function rejectLinks(path: string): Promise<void> {
   for (const entry of entries) {
     const child = join(path, entry.name);
     const info = await lstat(child);
-    if (info.isSymbolicLink()) throw new Error(`Pack snapshot cannot include symbolic links: ${child}`);
+    if (info.isSymbolicLink())
+      throw new Error(`Pack snapshot cannot include symbolic links: ${child}`);
     if (info.isDirectory()) await rejectLinks(child);
-    else if (!info.isFile()) throw new Error(`Pack snapshot cannot include special files: ${child}`);
+    else if (!info.isFile())
+      throw new Error(`Pack snapshot cannot include special files: ${child}`);
   }
 }
 
@@ -23,7 +25,8 @@ export async function sha256SnapshotDirectory(root: string): Promise<string> {
   const visit = async (segments: string[]): Promise<void> => {
     const dir = join(base, ...segments);
     for (const name of (await readdir(dir)).sort()) {
-      const childSegments = [...segments, name], path = join(base, ...childSegments);
+      const childSegments = [...segments, name],
+        path = join(base, ...childSegments);
       const info = await lstat(path);
       if (info.isSymbolicLink()) throw new Error("Snapshot cannot include symbolic links");
       if (info.isDirectory()) {
@@ -43,7 +46,8 @@ export async function snapshotPack(source: string, destination: string): Promise
   const from = resolve(source);
   const to = resolve(destination);
   const nested = relative(from, to);
-  if (!nested || (nested !== ".." && !nested.startsWith(`..${sep}`) && !isAbsolute(nested))) throw new Error("Pack snapshot destination must be outside its source");
+  if (!nested || (nested !== ".." && !nested.startsWith(`..${sep}`) && !isAbsolute(nested)))
+    throw new Error("Pack snapshot destination must be outside its source");
   if (!(await lstat(from)).isDirectory()) throw new Error("Pack source must be a directory");
   await rejectLinks(from);
   await mkdir(dirname(to), { recursive: true });
@@ -51,11 +55,16 @@ export async function snapshotPack(source: string, destination: string): Promise
   await mkdir(to);
   try {
     for (const entry of await readdir(from)) {
-      await cp(join(from, entry), join(to, entry), { recursive: true, errorOnExist: true, force: false });
+      await cp(join(from, entry), join(to, entry), {
+        recursive: true,
+        errorOnExist: true,
+        force: false,
+      });
     }
     await rejectLinks(to);
     const digest = await sha256SnapshotDirectory(to);
-    if (digest !== await sha256SnapshotDirectory(from)) throw new Error("Pack source changed during snapshot");
+    if (digest !== (await sha256SnapshotDirectory(from)))
+      throw new Error("Pack source changed during snapshot");
     return digest;
   } catch (error) {
     await rm(to, { recursive: true, force: true });

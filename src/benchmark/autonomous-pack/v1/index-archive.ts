@@ -19,9 +19,14 @@ function octal(value: string): number {
 }
 
 function safeName(name: string): string {
-  if (!name || name.startsWith("/") || name.includes("\\")) throw new Error("Invalid index archive path");
+  if (!name || name.startsWith("/") || name.includes("\\"))
+    throw new Error("Invalid index archive path");
   const parts = name.replace(/\/$/, "").split("/");
-  if (parts.some(part => !part || part === "." || part === "..") || !["store", "cache"].includes(parts[0]!)) throw new Error("Index archive escapes its roots");
+  if (
+    parts.some((part) => !part || part === "." || part === "..") ||
+    !["store", "cache"].includes(parts[0]!)
+  )
+    throw new Error("Index archive escapes its roots");
   return parts.join("/");
 }
 
@@ -32,7 +37,8 @@ export async function validateIndexArchive(path: string): Promise<void> {
   const file = await open(path, "r");
   try {
     const stat = await file.stat();
-    if (!stat.isFile() || stat.size < blockSize * 2 || stat.size % blockSize !== 0) throw new Error("Invalid index archive size");
+    if (!stat.isFile() || stat.size < blockSize * 2 || stat.size % blockSize !== 0)
+      throw new Error("Invalid index archive size");
     const header = Buffer.alloc(blockSize);
     const names = new Set<string>();
     const links = new Set<string>();
@@ -40,9 +46,10 @@ export async function validateIndexArchive(path: string): Promise<void> {
     let offset = 0;
     let zeroBlocks = 0;
     while (offset < stat.size) {
-      if ((await file.read(header, 0, blockSize, offset)).bytesRead !== blockSize) throw new Error("Truncated index archive");
+      if ((await file.read(header, 0, blockSize, offset)).bytesRead !== blockSize)
+        throw new Error("Truncated index archive");
       offset += blockSize;
-      if (header.every(byte => byte === 0)) {
+      if (header.every((byte) => byte === 0)) {
         zeroBlocks++;
         continue;
       }
@@ -59,25 +66,36 @@ export async function validateIndexArchive(path: string): Promise<void> {
       names.add(name);
       const kind = header[156];
       const size = octal(field(header, 124, 12));
-      if (kind !== 0 && kind !== 48 && kind !== 50 && kind !== 53) throw new Error("Unsupported index archive entry type");
+      if (kind !== 0 && kind !== 48 && kind !== 50 && kind !== 53)
+        throw new Error("Unsupported index archive entry type");
       if ((name === "store" || name === "cache") && kind === 53) roots.add(name);
       if (kind === 50) {
         if (size !== 0) throw new Error("Symbolic link contains data");
         const target = field(header, 157, 100);
-        if (!target || target.startsWith("/") || target.includes("\\") || target.split("/").some(part => part === ".." || !part)) throw new Error("Unsafe index archive link");
+        if (
+          !target ||
+          target.startsWith("/") ||
+          target.includes("\\") ||
+          target.split("/").some((part) => part === ".." || !part)
+        )
+          throw new Error("Unsafe index archive link");
         const resolved = posix.normalize(posix.join(posix.dirname(name), target));
-        if (resolved.split("/")[0] !== name.split("/")[0]) throw new Error("Index archive link escapes its root");
+        if (resolved.split("/")[0] !== name.split("/")[0])
+          throw new Error("Index archive link escapes its root");
         links.add(name);
       } else if (kind === 53 && size !== 0) throw new Error("Directory contains data");
       const padded = Math.ceil(size / blockSize) * blockSize;
-      if (!Number.isSafeInteger(padded) || offset + padded > stat.size) throw new Error("Truncated index archive entry");
+      if (!Number.isSafeInteger(padded) || offset + padded > stat.size)
+        throw new Error("Truncated index archive entry");
       offset += padded;
     }
-    if (zeroBlocks < 2 || !roots.has("store") || !roots.has("cache")) throw new Error("Incomplete index archive");
+    if (zeroBlocks < 2 || !roots.has("store") || !roots.has("cache"))
+      throw new Error("Incomplete index archive");
     for (const name of names) {
       const parts = name.split("/");
       for (let i = 1; i < parts.length; i++) {
-        if (links.has(parts.slice(0, i).join("/"))) throw new Error("Index archive writes through a symbolic link");
+        if (links.has(parts.slice(0, i).join("/")))
+          throw new Error("Index archive writes through a symbolic link");
       }
     }
   } finally {

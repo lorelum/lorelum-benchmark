@@ -4,9 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - .dockerignore
       - Dockerfile.formal-pi
-      - package.json
-      - bun.lock
+      - runtime/pi/package.json
+      - runtime/pi/bun.lock
       - .github/workflows/publish-formal-pi-image.yml
   workflow_dispatch:
 
