@@ -30,7 +30,7 @@
     "lint": "oxlint --config .oxlintrc.json scripts src/benchmark/autonomous-pack",
     "fmt": "oxfmt --config .oxfmtrc.json --write scripts src/benchmark/autonomous-pack",
     "fmt:check": "oxfmt --config .oxfmtrc.json --check scripts src/benchmark/autonomous-pack",
-    "test:contracts:core": "bun test scripts/ci-change-classifier.test.ts scripts/check-runtime.test.ts src/benchmark/validate.test.ts src/benchmark/snapshot.test.ts src/benchmark/evaluator/v2/harness.test.ts src/benchmark/judge src/benchmark/outcome/v1",
+    "test:contracts:core": "bun test scripts/ci-change-classifier.test.ts scripts/check-runtime.test.ts src/benchmark/validate.test.ts src/benchmark/snapshot.test.ts src/benchmark/evaluator/v2/harness.test.ts src/benchmark/judge src/benchmark/outcome/v1 src/benchmark/autonomous-pack",
     "test:contracts:runner": "bun run scripts/run-runner-contracts.ts"
   },
   "dependencies": {

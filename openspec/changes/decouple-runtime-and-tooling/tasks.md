@@ -17,4 +17,4 @@
 
 - [x] 3.1 更新 `.github/workflows/validate.yml`：CI 改用 `bun run check:runtime -- --strict-host`，并在 `workspace` job 接入 `typecheck`、`lint`、`fmt:check`。
 - [x] 3.2 同步更新 `README.md`、`README.zh-CN.md`、`CONTRIBUTING.md`、`AGENTS.md`、`environments/README.md`、`docs/WORKSPACE_LAYOUT.md`、`docs/AUTONOMOUS_PACK_BENCHMARK.md` 与 `docs/FORMAL_SMOKE.md`。
-- [ ] 3.3 完成全套离线验证（`check:runtime`、`typecheck`、`lint`、`fmt:check`、`validate`、`test:contracts:core`、`autonomous-pack` 单测、`validate:openspec`、`test:openspec-purpose`），推送 PR 并等待 CI 与 1 轮独立只读审查通过。
+- [x] 3.3 完成全套离线验证（`check:runtime`、`typecheck`、`lint`、`fmt:check`、`validate`、`test:contracts:core`（含 `autonomous-pack` 单测）、`validate:openspec`、`test:openspec-purpose`），完成独立只读审查 findings 修复并验证 GitHub Actions 全绿。
