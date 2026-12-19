@@ -20,6 +20,7 @@ const runnerPaths = [
 
 const formalPaths = [
   /^scripts\/ci-change-classifier\.ts$/,
+  /^\.dockerignore$/,
   /^Dockerfile\.formal-pi$/,
   /^runtime\/pi\/package\.json$/,
   /^runtime\/pi\/bun\.lock$/,

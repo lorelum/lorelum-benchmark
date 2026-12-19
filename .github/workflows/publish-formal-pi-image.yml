@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - .dockerignore
       - Dockerfile.formal-pi
       - runtime/pi/package.json
       - runtime/pi/bun.lock
