@@ -1,6 +1,6 @@
 # 自主 Pack 对照：准备、运行与结果解读
 
-本文介绍如何设计任务、准备环境并运行自主 Pack 配对 pilot。真实模型执行需要明确授权；pilot 不产生正式 record，不等于正式实验结论。历史退款候选和 v1 runner 请参阅 [v1 操作记录](AUTONOMOUS_PACK_V1_HISTORY.md)。
+本文介绍如何设计任务、准备环境并运行自主 Pack 配对 pilot。真实模型执行需要明确授权；pilot 不产生正式 record，不等于正式实验结论。
 
 ## 可复用任务框架（v2）
 
@@ -47,12 +47,12 @@ bun --no-env-file run bench task calibrate /absolute/path/to/csv-import-v3 "$IMA
 
 ```sh
 bun install --frozen-lockfile
-tar -cf - Dockerfile.autonomous-pack runtime/pi/package.json runtime/pi/bun.lock environments/autonomous-pack/v1/entrypoint.sh src/benchmark/fs.ts src/benchmark/autonomous-pack/v1/snapshot.ts src/benchmark/autonomous-pack/v1/index-prepare.ts src/benchmark/autonomous-pack/v1/index-archive.ts src/benchmark/autonomous-pack/v1/index-restore.ts src/benchmark/autonomous-pack/v1/agent-bootstrap.ts src/benchmark/autonomous-pack/v1/lore-extension.ts |
+tar -cf - Dockerfile.autonomous-pack runtime/pi/package.json runtime/pi/bun.lock runtime/autonomous-pack/entrypoint.sh src/benchmark/fs.ts src/benchmark/autonomous-pack/v1/snapshot.ts src/benchmark/autonomous-pack/v1/index-prepare.ts src/benchmark/autonomous-pack/v1/index-archive.ts src/benchmark/autonomous-pack/v1/index-restore.ts src/benchmark/autonomous-pack/v1/agent-bootstrap.ts src/benchmark/autonomous-pack/v1/lore-extension.ts |
   docker build --platform linux/amd64 -f Dockerfile.autonomous-pack -t lorelum-autonomous-pack:v1 -
 docker image inspect --format '{{.Id}}' lorelum-autonomous-pack:v1
 ```
 
-构建使用固定的 Lore 发行包摘要。无需在每次 pilot 前单独运行离线预检；排查镜像问题时可执行 `bun --no-env-file run environments/autonomous-pack/v1/isolation-preflight.ts '<完整镜像ID>'`。该预检不验证模型 API、语义索引或真实 Agent。
+构建使用固定的 Lore 发行包摘要。无需在每次 pilot 前单独运行离线预检；排查镜像问题时可执行 `bun --no-env-file run runtime/autonomous-pack/isolation-preflight.ts '<完整镜像ID>'`。该预检不验证模型 API、语义索引或真实 Agent。
 
 模型代理只转发到配置的 HTTPS 上游和指定模型；Agent 与代理位于不同网络边界，Agent 不接收上游凭据。Docker daemon、镜像、代理和上游供应商必须可信；代理通过标准输入接收凭据，上游若在响应中回显凭据仍可能泄露。
 
@@ -76,7 +76,7 @@ docker image inspect --format '{{.Id}}' lorelum-autonomous-pack-proxy:v1
 
 示例环境 [`environment.yaml`](../environments/autonomous-pack/v3/environment.yaml) 声明 Node 26.13.0 和 Python 3.13.5，并绑定独立的 `runtime/pi/bun.lock`。Dockerfile 固定 Python 软件包版本，但上游 apt 仓库及其他系统包可能变化；实际计划绑定最终镜像 ID，完整复现仍需保留或受控分发该不可变镜像。更换 embedding profile、模型或运行时，须提供与实际设置一致的版本化环境 manifest 和镜像，不要沿用不匹配的示例声明。
 
-排查网络问题时，可选用 `bun --no-env-file run environments/autonomous-pack/v1/egress-preflight.ts '<Agent镜像完整ID>' '<代理镜像完整ID>'`；它使用合成凭据、本地 HTTPS 服务、`openssl` 和 Docker，不是 pilot 的额外运行门槛。每次 pilot 仍核对该次容器拓扑；配置观察不能证明完整网络隔离或上游不会回显凭据。代理的请求数量上限与两组的轮次上限相同，不是 token 或费用上限。
+排查网络问题时，可选用 `bun --no-env-file run runtime/autonomous-pack/egress-preflight.ts '<Agent镜像完整ID>' '<代理镜像完整ID>'`；它使用合成凭据、本地 HTTPS 服务、`openssl` 和 Docker，不是 pilot 的额外运行门槛。每次 pilot 仍核对该次容器拓扑；配置观察不能证明完整网络隔离或上游不会回显凭据。代理的请求数量上限与两组的轮次上限相同，不是 token 或费用上限。
 
 Agent 可直接从 shell 使用原生 Lore CLI，也可使用 `lore_query` 和 `lore_get` 工具。`lore_query` 返回 Practice 的标题和适用条件等元数据；Agent 若需要完整内容，可自行用 `lore_get` 按 ID 读取。两组使用相同的通用系统提示，不指定查询内容，也不要求调用。
 
@@ -103,9 +103,9 @@ export PACK_SHA
 每个运行只从 `public/task.md` 与 `public/starter/` 创建干净工作区；`private/` 中的 evaluator、oracle、校准和评分不能进入 Agent 输入。安装 Pack 不等于语义索引就绪：固定 embedding 模型内容及 `encodingId`，并将 `query.retrievalMethod` 配置为与工具使用的 `single-vector` 一致；核验真实 Lore 返回的 index/profile 状态。`index status` 返回 ready 后，实际语义查询仍可能报告 indexing，因此还要检查查询结果的 profile 一致且 coverage 为 complete；`preparing`、`indexing`、失败或部分覆盖不能记为空结果或有效检索。
 空 Store 的 `index status` 可以是 `missing`，但实际语义查询仍应成功返回相同 profile、complete coverage 和空结果；不可把它与安装组索引缺失混淆。索引就绪预检应在受控准备阶段进行，不向 Agent 提供检索词、结果或预选 Practice。
 
-离线准备索引前，需要与 `environments/autonomous-pack/v1/environment.yaml` 一致的 embedding 模型文件 `model.gguf`。可预先提供已核验文件；若本机已安装兼容的 Lore，也可用 `lore model load` 准备默认缓存。该命令可能启动或复用本机 Lore backend，并可能联网下载模型；运行前应确认本机环境和网络策略。默认缓存一般位于 `~/.lorelum/models/<MODEL_SHA>/model.gguf`，实际路径以本机配置为准。
+离线准备索引前，需要与 `environments/autonomous-pack/v3/environment.yaml` 一致的 embedding 模型文件 `model.gguf`。可预先提供已核验文件；若本机已安装兼容的 Lore，也可用 `lore model load` 准备默认缓存。该命令可能启动或复用本机 Lore backend，并可能联网下载模型；运行前应确认本机环境和网络策略。默认缓存一般位于 `~/.lorelum/models/<MODEL_SHA>/model.gguf`，实际路径以本机配置为准。
 
-下列身份对应当前 `autonomous-pack/v1` 环境；升级 Lore 或 embedding 模型时应建立并核验相应的新环境，而不是只改摘要。`MODEL_DIR` 是包含 `model.gguf` 的目录。Windows 使用本机 `C:/...` 或 `E:/...` 形式的绝对路径。
+下列身份对应当前 `autonomous-pack/v3` 环境；升级 Lore 或 embedding 模型时应建立并核验相应的新环境，而不是只改摘要。`MODEL_DIR` 是包含 `model.gguf` 的目录。Windows 使用本机 `C:/...` 或 `E:/...` 形式的绝对路径。
 
 ```sh
 export IMAGE="$(docker image inspect --format '{{.Id}}' lorelum-autonomous-pack:v1)"

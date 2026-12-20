@@ -1,9 +1,7 @@
 import Ajv2020 from "ajv/dist/2020";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { isAbsolute, relative, resolve } from "node:path";
-import { isGeneratedOutput } from "./kernel/core/v1/types";
-import { directoryExists, joinPath, listDirectories, listFiles, pathExists, relativePath, sha256File, workspaceRoot } from "./fs";
-import { loadPackPracticeTreatment } from "./treatments/pack-practice/v1/contract";
+import { directoryExists, isGeneratedOutput, joinPath, listDirectories, listFiles, pathExists, relativePath, sha256File, workspaceRoot } from "./fs";
 
 const failures: string[] = [];
 const lifecycleStages = new Set(["candidate", "pilot", "frozen", "official", "published", "retired"]);
@@ -15,15 +13,6 @@ ajv.addFormat("date-time", {
   }
 });
 const schemaValidators = new Map<string, ValidateFunction>();
-
-// Task-specific Judge contracts are not workspace manifests, but they still
-// need to compile under the same schema gate so a malformed v1 contract cannot
-// be merged unnoticed.
-const requiredJudgeSchemas = [
-  "replan-evidence-v1.schema.json",
-  "async-report-replan-evaluation-plan-v1.schema.json",
-  "async-report-replan-judge-accounting-v1.schema.json",
-];
 
 type DiscoveredTask = {
   document: Record<string, unknown>;
@@ -295,22 +284,12 @@ async function validateVersionedManifests(path: string, manifestName: string, sc
       if (document && (document.id !== id || document.version !== version)) {
         failures.push(`${label} identity must match path: ${relativePath(manifestPath)}`);
       }
-      if (document?.schema_version === "pack-practice-treatment/v1") {
-        const packSchema = await validateYaml(manifestPath, "pack-practice-treatment.schema.json");
-        if (packSchema) {
-          try {
-            await loadPackPracticeTreatment(joinPath(idPath, version));
-          } catch (error) {
-            failures.push(`Pack Practice treatment is invalid: ${relativePath(manifestPath)}: ${error instanceof Error ? error.message : String(error)}`);
-          }
-        }
-      }
     }
   }
 }
 
 const suitesPath = joinPath(workspaceRoot, "suites");
-for (const schema of ["suite.schema.json", "task-card.schema.json", "task-rule-audit.schema.json", "evaluator-result-v2.schema.json", "judge-result-v1.schema.json", "run-record.schema.json", "run-manifest.schema.json", "treatment.schema.json", "pack-practice-treatment.schema.json", "environment.schema.json", "artifact.schema.json", "report.schema.json", "coverage-manifest.schema.json", "pi-run-request-v2.schema.json", "pi-run-artifact-manifest-v2.schema.json", "experiment-plan.schema.json", "staged-practice-delivery.schema.json", "staged-practice-delivery-audit.schema.json", "staged-practice-delivery-public.schema.json", "staged-practice-attempt-summary.schema.json"]) {
+for (const schema of ["suite.schema.json", "task-card.schema.json", "task-rule-audit.schema.json", "evaluator-result-v2.schema.json", "judge-result-v1.schema.json", "run-record.schema.json", "run-manifest.schema.json", "treatment.schema.json", "environment.schema.json", "artifact.schema.json", "report.schema.json", "coverage-manifest.schema.json", "pi-run-request-v2.schema.json", "pi-run-artifact-manifest-v2.schema.json", "experiment-plan.schema.json"]) {
   await requirePath(joinPath(workspaceRoot, "schemas", schema));
 }
 
@@ -412,7 +391,6 @@ for (const suite of await listDirectories(suitesPath)) {
 }
 
 for (const track of await listDirectories(joinPath(workspaceRoot, "incubator"))) {
-  if (track === "calibration-bases") continue;
   const candidatesPath = joinPath(workspaceRoot, "incubator", track);
   for (const candidate of await listDirectories(candidatesPath)) {
     await findGeneratedStarterOutput(joinPath(candidatesPath, candidate, "public", "starter"));
@@ -430,8 +408,6 @@ for (const file of await listFiles(experimentsPath)) {
 }
 
 await validateRunRecords();
-
-for (const schema of requiredJudgeSchemas) await schemaValidator(schema);
 
 await validateVersionedManifests(joinPath(workspaceRoot, "treatments"), "treatment.yaml", "treatment.schema.json", "Treatment");
 await validateVersionedManifests(joinPath(workspaceRoot, "environments"), "environment.yaml", "environment.schema.json", "Environment");

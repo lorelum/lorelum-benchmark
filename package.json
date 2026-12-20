@@ -15,7 +15,6 @@
     "pi:diagnose": "bun run src/benchmark/runner/pi/local-diagnostic-driver.ts",
     "test:pi:v2": "bun test src/benchmark/runner/pi/v2",
     "test:sandbox": "bun run src/benchmark/runner/pi/v2/sandbox-preflight.ts",
-    "pi:staged-practice": "bun run src/benchmark/runner/pi/v2/staged/staged-practice-delivery-cli.ts",
     "test:local-sandbox": "bun run src/benchmark/runner/pi/v2/local-sandbox-preflight.ts",
     "test:realistic-repo": "bun run src/benchmark/calibrate-realistic-suite.ts",
     "test:contracts": "bun run test:contracts:core && bun run test:contracts:runner",
@@ -27,7 +26,7 @@
     "lint": "oxlint --config .oxlintrc.json scripts src/benchmark/autonomous-pack",
     "fmt": "oxfmt --config .oxfmtrc.json --write scripts src/benchmark/autonomous-pack",
     "fmt:check": "oxfmt --config .oxfmtrc.json --check scripts src/benchmark/autonomous-pack",
-    "test:contracts:core": "bun test scripts/ci-change-classifier.test.ts scripts/check-runtime.test.ts src/benchmark/validate.test.ts src/benchmark/snapshot.test.ts src/benchmark/evaluator/v2/harness.test.ts src/benchmark/judge src/benchmark/outcome/v1 src/benchmark/autonomous-pack",
+    "test:contracts:core": "bun test scripts/ci-change-classifier.test.ts scripts/check-runtime.test.ts src/benchmark/validate.test.ts src/benchmark/snapshot.test.ts src/benchmark/evaluator/v2/harness.test.ts src/benchmark/outcome/v1 src/benchmark/autonomous-pack",
     "test:contracts:runner": "bun run scripts/run-runner-contracts.ts"
   },
   "dependencies": {

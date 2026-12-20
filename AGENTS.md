@@ -11,7 +11,7 @@
 
 ## 目录归属与验证命令
 
-- 共享机器契约在 `schemas/`，正式/pilot 任务集在 `suites/`，孵化候选任务（含 `autonomous-pack/` 与 `practice-injection/`）在 `incubator/`，核心校验器、evaluator、JudgeAgent、outcome 契约与执行器代码在 `src/benchmark/`。完整布局见 [`docs/WORKSPACE_LAYOUT.md`](docs/WORKSPACE_LAYOUT.md)。
+- 共享机器契约在 `schemas/`，正式/pilot 任务集在 `suites/`，孵化候选任务（如 `autonomous-pack/`）在 `incubator/`，核心校验器、evaluator、outcome 契约与执行器代码在 `src/benchmark/`。完整布局见 [`docs/WORKSPACE_LAYOUT.md`](docs/WORKSPACE_LAYOUT.md)。
 - 常用离线验证命令：
   - 修改 suite、任务、schema 或 benchmark 代码后，默认运行 `bun run check:runtime`（本地默认兼容其他 Node 版本，CI 使用 `-- --strict-host`）、`bun run validate` 与 `bun run test:contracts:core`；修改 `scripts/` 或 `src/benchmark/autonomous-pack/` 时还须运行 `bun run typecheck`、`bun run lint` 与 `bun run fmt:check`。
   - 涉及 runner、evaluator、schema、environment、policy 或 treatment 时补充运行 `bun run test:contracts:runner`。

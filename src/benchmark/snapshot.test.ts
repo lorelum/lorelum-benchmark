@@ -40,46 +40,6 @@ async function sha256(path: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function createInjectionCandidateWorkspace(): Promise<string> {
-  const workspace = await mkdtemp(join(tmpdir(), "lorelum-injection-snapshot-"));
-  const candidate = join(workspace, "incubator", "candidates", "injection-candidate");
-  const practices = join(candidate, "private", "practices");
-  await mkdir(join(candidate, "public", "starter", "src"), { recursive: true });
-  await mkdir(practices, { recursive: true });
-  await Bun.write(join(candidate, "public", "task.md"), "# Injection candidate\n");
-  await Bun.write(join(candidate, "public", "starter", "package.json"), "{\"scripts\":{\"test\":\"true\"}}\n");
-  await Bun.write(join(candidate, "public", "starter", "src", "index.ts"), "export const value = 1;\n");
-  await Bun.write(join(candidate, "private", "candidate.yaml"), [
-    "id: injection-candidate", "kernel:", "  core: v1", "  profile: injection-calibration/v1", "  materializer_kind: react-vite", ""
-  ].join("\n"));
-  const oraclePath = join(practices, "oracle.md");
-  const irrelevantPath = join(practices, "irrelevant.md");
-  const oracleText = "private oracle Practice text\n";
-  const irrelevantText = "private irrelevant Practice text\n";
-  await Bun.write(oraclePath, oracleText);
-  await Bun.write(irrelevantPath, irrelevantText);
-  const oracleHash = await sha256(oraclePath);
-  const irrelevantHash = await sha256(irrelevantPath);
-  const oracleCharacters = [...oracleText].length;
-  const irrelevantCharacters = [...irrelevantText].length;
-  const relativeDifference = Math.abs(oracleCharacters - irrelevantCharacters) / oracleCharacters;
-  const maximumRelativeDifference = relativeDifference + 0.01;
-  await Bun.write(join(practices, "metadata.yaml"), [
-    "delivery_template: practice-card/v1", "length_metric: practice-card/v1:utf8-rendered-characters", "cards:",
-    "  - id: test.oracle", "    version: v1", "    path: oracle.md", `    rendered_characters: ${oracleCharacters}`,
-    "  - id: test.irrelevant", "    version: v1", "    path: irrelevant.md", `    rendered_characters: ${irrelevantCharacters}`,
-    "comparison:", `  maximum_relative_difference: ${maximumRelativeDifference}`, `  actual_relative_difference: ${relativeDifference}`, "  independently_reviewed: true", ""
-  ].join("\n"));
-  await Bun.write(join(candidate, "private", "conditions.yaml"), [
-    "conditions:", "  - id: baseline", "    status: declared", "    practice: none",
-    "  - id: oracle-practice", "    status: declared", "    practice:", "      path: private/practices/oracle.md", "      injection_channel: condition-scoped-private-runtime", `      sha256: \"${oracleHash}\"`,
-    "  - id: irrelevant-practice", "    status: declared", "    practice:", "      path: private/practices/irrelevant.md", "      injection_channel: condition-scoped-private-runtime", `      sha256: \"${irrelevantHash}\"`,
-    "  - id: lorelum-retrieval", "    status: unavailable", "    practice: unavailable",
-    "decision_rule:", "  metric: joint-pass-count", "  oracle_relation: strictly-greater-than-each-control", "  controls: [baseline, irrelevant-practice]", "  otherwise: diagnostic-only", ""
-  ].join("\n"));
-  return workspace;
-}
-
 async function runSnapshot(workspace: string, ...argumentsList: string[]): Promise<{ exitCode: number; output: string }> {
   const child = Bun.spawn([process.execPath, "run", snapshot, ...argumentsList], { cwd: workspace, stdout: "pipe", stderr: "pipe" });
   const exitCode = await child.exited;
@@ -117,38 +77,6 @@ test("writes and verifies a complete incubator candidate snapshot", async () => 
   }
 }, SNAPSHOT_TEST_TIMEOUT_MS);
 
-test("binds validated Practice inputs to the resolved snapshot without exposing text or paths", async () => {
-  const workspace = await createInjectionCandidateWorkspace();
-  const candidate = join(workspace, "incubator", "candidates", "injection-candidate");
-  try {
-    const writeResult = await runSnapshot(workspace, "--write", "--incubator", "candidates", "injection-candidate");
-    expect(writeResult.exitCode, writeResult.output).toBe(0);
-    const manifest = JSON.parse(await Bun.file(join(candidate, "private", "snapshot.json")).text()) as { files: Record<string, string>; resolved: Record<string, string> };
-    expect(manifest.resolved.profile_input_hash).toMatch(/^[a-f0-9]{64}$/);
-    expect(manifest.files["private/practices/oracle.md"]).toBeUndefined();
-    expect(manifest.files["private/practices/irrelevant.md"]).toBeUndefined();
-    expect(manifest.files["private/practices/metadata.yaml"]).toBeUndefined();
-    expect(JSON.stringify(manifest)).not.toContain("private/practices");
-    const resolvedText = JSON.stringify(manifest.resolved);
-    expect(resolvedText).not.toContain("private oracle Practice text");
-    expect(resolvedText).not.toContain("private/practices");
-
-    const metadataPath = join(candidate, "private", "practices", "metadata.yaml");
-    await Bun.write(metadataPath, (await Bun.file(metadataPath).text()).replace(/maximum_relative_difference: ([0-9.]+)/, (_, value) => `maximum_relative_difference: ${Number(value) + 0.01}`));
-    const result = await runSnapshot(workspace, "--incubator", "candidates", "injection-candidate");
-    expect(result.exitCode).toBe(1);
-    expect(result.output).toContain("Resolved snapshot mismatch");
-    expect(result.output).toContain("profile_input_hash");
-  } finally {
-    await rm(workspace, { force: true, recursive: true });
-  }
-}, SNAPSHOT_TEST_TIMEOUT_MS);
-
-test("keeps the legacy #75 candidate on its non-kernel snapshot path", async () => {
-  const result = await runSnapshot(root, "--incubator", "practice-injection", "login-page-layered-api-v1");
-  expect(result.exitCode).toBe(0);
-  expect(result.output).toContain("Snapshots are intact.");
-}, SNAPSHOT_TEST_TIMEOUT_MS);
 test("normal verification preserves the raw-byte policy of a stored v2 snapshot", async () => {
   const workspace = await createCandidateWorkspace();
   const candidate = join(workspace, "incubator", "candidates", "example-candidate");
@@ -364,37 +292,6 @@ test("v2 rejects malformed snapshot schema", async () => {
     const result2 = await runSnapshot(workspace, "--incubator", "candidates", "example-candidate");
     expect(result2.exitCode).toBe(1);
     expect(result2.output).toContain("Unsupported snapshot format");
-  } finally {
-    await rm(workspace, { force: true, recursive: true });
-  }
-}, SNAPSHOT_TEST_TIMEOUT_MS);
-
-test("v2 excludes Practice text and private/practices paths for injection-calibration profile", async () => {
-  const workspace = await createInjectionCandidateWorkspace();
-  const candidate = join(workspace, "incubator", "candidates", "injection-candidate");
-  try {
-    const writeResult = await runSnapshot(workspace, "--write", "--v2", "--incubator", "candidates", "injection-candidate");
-    expect(writeResult.exitCode, writeResult.output).toBe(0);
-    const manifest = JSON.parse(await Bun.file(join(candidate, "private", "snapshot.json")).text());
-    expect(manifest.version).toBe(2);
-    expect(manifest.resolved.profile_input_hash).toMatch(/^[a-f0-9]{64}$/);
-    const serialized = JSON.stringify(manifest);
-    expect(serialized).not.toContain("private oracle Practice text");
-    expect(serialized).not.toContain("private irrelevant Practice text");
-    expect(serialized).not.toContain("private/practices");
-
-    const verify = await runSnapshot(workspace, "--incubator", "candidates", "injection-candidate");
-    expect(verify.exitCode, verify.output).toBe(0);
-
-    const metadataPath = join(candidate, "private", "practices", "metadata.yaml");
-    const metadataText = await Bun.file(metadataPath).text();
-    await writeFile(metadataPath, metadataText.replace(/maximum_relative_difference: ([0-9.]+)/, (_, value) => `maximum_relative_difference: ${Number(value) + 0.01}`));
-    const failResult = await runSnapshot(workspace, "--incubator", "candidates", "injection-candidate");
-    expect(failResult.exitCode).toBe(1);
-    expect(failResult.output).toContain("Resolved snapshot mismatch");
-    expect(failResult.output).toContain("profile_input_hash");
-    expect(failResult.output).not.toContain("private oracle Practice text");
-    expect(failResult.output).not.toContain("private/practices");
   } finally {
     await rm(workspace, { force: true, recursive: true });
   }

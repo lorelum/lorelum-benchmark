@@ -27,8 +27,7 @@
 | --- | --- | --- |
 | [`EVALUATE_YOUR_PACK.md`](EVALUATE_YOUR_PACK.md) | 面向外部 Pack 作者的英文四步速览（`bun run bench` v2） | 替代下方中文手册中的底层镜像、索引与隔离细节 |
 | [`AUTONOMOUS_PACK_BENCHMARK.md`](AUTONOMOUS_PACK_BENCHMARK.md) | 当前主力自主 Pack v2 框架的完整任务、环境、执行与私有交接操作手册 | pilot 已构成正式结果，或不完整轨迹能证明未查询 |
-| [`BENCHMARK_PROTOCOL.md`](BENCHMARK_PROTOCOL.md) | 固定 Vercel React Skill 的 `G0`/`G1` 性能对比轨道及全仓库共享的 outcome 结果契约 | 所有 Practice-injection 研究的完整方法；后者还须读 Practice 指南 |
-| [`PRACTICE_BENCHMARK_GUIDE.md`](PRACTICE_BENCHMARK_GUIDE.md) | Practice 候选的设计边界；treatment 投递以 [`../treatments/README.md`](../treatments/README.md) 为准，跨变更契约以适用的 stable spec 为准 | 不应把带 candidate 编号的校准/矩阵或独立审查流程当成新 candidate 的默认验收门禁 |
+| [`BENCHMARK_PROTOCOL.md`](BENCHMARK_PROTOCOL.md) | 固定 Vercel React Skill 的 `G0`/`G1` 性能对比轨道及全仓库共享的 outcome 结果契约 | 替代自主 Pack 对比框架的独立契约 |
 
 ## 3. 核心契约、执行器与协作流程
 
@@ -42,15 +41,7 @@
 | [`PI_RUNNER.md`](PI_RUNNER.md) | Pi adapter、请求、trace 与运行记录契约 | 授权正式运行的充分条件；仍须满足 `AGENTS.md` 与 formal smoke 前置条件 |
 | [`FORMAL_SANDBOX.md`](FORMAL_SANDBOX.md) | 正式 runner 的 sandbox 部署与网络边界 | 普通本地诊断的通用环境要求 |
 | [`FORMAL_SMOKE.md`](FORMAL_SMOKE.md) | formal G0/G1 smoke 的启动条件和复核流程 | 正式运行授权；不得仅凭此页发起运行 |
-| [`KERNEL.md`](KERNEL.md) | candidate workspace kernel 的架构、版本和复现约束 | 任一具体 track 的完整产品或评测契约 |
 | [`examples/task-card.example.yaml`](examples/task-card.example.yaml) / [`examples/pi-run-request-v2.example.json`](examples/pi-run-request-v2.example.json) | task-card 与 Pi v2 运行请求格式示例 | 可覆盖 schema、当前 OpenSpec 或 `AGENTS.md` 的规范 |
-
-## 4. 历史记录、单次报告与未批准草案
-
-| 文档 | 类型与适用范围 | 不应被误读为 |
-| --- | --- | --- |
-| [`AUTONOMOUS_PACK_V1_HISTORY.md`](AUTONOMOUS_PACK_V1_HISTORY.md) | v1 退款候选与历史 pilot 的操作记录 | 新任务的默认流程，或历史 evaluator 并发风险已解决 |
-| [`issue-92-practice-injection-analysis.md`](issue-92-practice-injection-analysis.md) | #92 特定小样本 Practice 注入诊断证据 | 通用因果结论、retrieval 有效性或全局评测规范 |
 
 ## 更新或新增维护文档时
 

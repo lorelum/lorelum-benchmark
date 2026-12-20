@@ -86,8 +86,6 @@ incubator/autonomous-pack/config-migration-v2/
 | --- | --- | --- | --- | --- |
 | **自主 Pack 对照（`v2` / `bench`）** | **当前主力方向** | 当 Agent 自主决定是否检索 `lore` 时，安装 Knowledge Pack 是否带来提升？支持 Node.js / Python 等多运行时任务的 `empty-store` vs `pack-installed` 配对容器运行。 | [`incubator/autonomous-pack/`](./incubator/autonomous-pack/)<br>[`src/benchmark/autonomous-pack/`](./src/benchmark/autonomous-pack/) | [完整手册（中文）](./docs/AUTONOMOUS_PACK_BENCHMARK.md)<br>[Quick Guide（EN）](./docs/EVALUATE_YOUR_PACK.md) |
 | **真实 React Skill 对比** | 维护中的 pilot | 在多文件 Next.js App Router 仓库任务中，加载固定版本 Vercel React Skill（协议中记作 `G1`）相比基线对照组（`G0`）是否改善结果？当前默认活动集含 3 个 pilot 版本（`workspace-dashboard-rsc-v2`、`team-directory-rsc-payload-v3`、`workspace-invitation-reconciliation-v2`）。 | [`suites/realistic-react-skill-comparison/`](./suites/realistic-react-skill-comparison/) | [Benchmark 协议](./docs/BENCHMARK_PROTOCOL.md)<br>[Pi Runner 契约](./docs/PI_RUNNER.md) |
-| **Practice 注入与质量软信号** | 诊断 / 研究轨道 | 定向注入版本化 Practice（`practice-card`、`project-convention/v1` 或源自 Pack 的 `pack-practice-treatment/v1`）对代码结构质量的影响，配合校准探针与可选 `JudgeAgent` 旁路评审报告。 | [`incubator/practice-injection/`](./incubator/practice-injection/)<br>[`src/benchmark/judge/`](./src/benchmark/judge/) | [Practice Benchmark 指南](./docs/PRACTICE_BENCHMARK_GUIDE.md) |
-| **早期 React Skill 对比** | 已退休（仅历史重放） | 早期单领域 React 任务夹具，原路径保留以支持重放。 | [`suites/react-skill-comparison/`](./suites/react-skill-comparison/) | [任务生命周期](./docs/TASK_LIFECYCLE.md) |
 
 ## 快速开始
 
@@ -145,12 +143,12 @@ bun --no-env-file run bench task inspect "$((Get-Location).Path -replace '\\','/
 
 ```text
 suites/          冻结与 pilot 阶段的正式任务集（每个版本区分 public/ 与 private/）
-incubator/       孵化中的候选任务（autonomous-pack/、practice-injection/ 等）
-src/benchmark/   校验器、快照工具、evaluator、JudgeAgent、outcome 契约与各类 runner
+incubator/       孵化中的候选任务（autonomous-pack/ 等）
+src/benchmark/   校验器、快照工具、evaluator、outcome 契约与各类 runner
 schemas/         任务、实验计划、verifier 与运行记录的 JSON Schema 契约
-treatments/      版本化的实验条件（baseline、固定 Skill、Practice 交付）
+treatments/      版本化的实验条件（baseline、固定 Skill）
 environments/    版本化的运行时、依赖锁与容器/沙箱环境声明
-runtime/pi/      供沙箱容器镜像使用的最小运行依赖锁（与根目录开发工具解耦）
+runtime/         沙箱容器专用的运行依赖锁与入口脚本（pi/、autonomous-pack/）
 openspec/        规格驱动契约：经评审的稳定能力（specs/）与活动变更提案（changes/）
 docs/            维护者指南、实验协议与文档导航（建议从 docs/README.md 入手）
 results/records/ 已提交的不可变正式运行记录（正式运行获批前保持为空）

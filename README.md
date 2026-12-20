@@ -86,8 +86,6 @@ For multi-file React / Next.js tasks, browse [`suites/realistic-react-skill-comp
 | --- | --- | --- | --- | --- |
 | **Autonomous Pack (`v2`, `bench`)** | **Active primary focus** | Does an installed Knowledge Pack help when the agent autonomously decides whether to query `lore`? Paired `empty-store` vs `pack-installed` runs across Node.js / Python tasks. | [`incubator/autonomous-pack/`](./incubator/autonomous-pack/)<br>[`src/benchmark/autonomous-pack/`](./src/benchmark/autonomous-pack/) | [Quick Guide (EN)](./docs/EVALUATE_YOUR_PACK.md)<br>[Full Handbook (ZH)](./docs/AUTONOMOUS_PACK_BENCHMARK.md) |
 | **Realistic React Skill Comparison** | Maintained pilot | Does a pinned Vercel React Skill (labeled `G1` in protocol docs) improve outcomes over baseline (`G0`) on multi-file Next.js App Router tasks? Currently 3 active pilot revisions (`workspace-dashboard-rsc-v2`, `team-directory-rsc-payload-v3`, `workspace-invitation-reconciliation-v2`). | [`suites/realistic-react-skill-comparison/`](./suites/realistic-react-skill-comparison/) | [Benchmark Protocol](./docs/BENCHMARK_PROTOCOL.md)<br>[Pi Runner](./docs/PI_RUNNER.md) |
-| **Practice Injection & Quality Signals** | Diagnostic / research | How do targeted Practices (`practice-card`, `project-convention/v1`, or Pack-sourced retrieval treatments) affect engineering quality measured via calibrated probes and optional `JudgeAgent` sidecar reports? | [`incubator/practice-injection/`](./incubator/practice-injection/)<br>[`src/benchmark/judge/`](./src/benchmark/judge/) | [Practice Benchmark Guide](./docs/PRACTICE_BENCHMARK_GUIDE.md) |
-| **Legacy React Skill Comparison** | Retired (replay only) | Earlier single-area React fixtures, kept in place for historical replay. | [`suites/react-skill-comparison/`](./suites/react-skill-comparison/) | [Task Lifecycle](./docs/TASK_LIFECYCLE.md) |
 
 ## Quickstart
 
@@ -145,12 +143,12 @@ bun --no-env-file run bench task inspect "$((Get-Location).Path -replace '\\','/
 
 ```text
 suites/          Frozen & pilot formal benchmark suites (public/ + private/ per revision)
-incubator/       Candidate tasks under development (autonomous-pack/, practice-injection/, ...)
-src/benchmark/   Validators, snapshot tools, evaluators, JudgeAgent, outcome contracts, and runners
+incubator/       Candidate tasks under development (autonomous-pack/, ...)
+src/benchmark/   Validators, snapshot tools, evaluators, outcome contracts, and runners
 schemas/         Machine-readable JSON Schemas for tasks, plans, verifiers, and run records
-treatments/      Versioned experimental conditions (baseline, pinned skills, Practice treatments)
+treatments/      Versioned experimental conditions (baseline, pinned skills)
 environments/    Versioned runtime, lockfile, and container/sandbox manifests
-runtime/pi/      Minimal sandbox runtime manifest/lockfile copied into Docker images (decoupled from root dev tools)
+runtime/         Sandbox container runtime lockfiles & entrypoints (pi/, autonomous-pack/)
 openspec/        Spec-driven contracts: approved capabilities (specs/) and change proposals (changes/)
 docs/            Maintainer guides, protocols, and reading map (start at docs/README.md)
 results/records/ Immutable committed official run records (empty until official runs are approved)
