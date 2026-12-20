@@ -1,0 +1,36 @@
+id: formal-pi-deepseek-v4-pro
+version: v5
+bun: 1.4.4
+node: 26.13.0
+agent_runtime:
+  id: pi
+  version: 1.5.0
+  command: pi
+model:
+  id: deepseek/deepseek-v4-pro
+  version: pending-provider-snapshot
+sandbox:
+  policy_path: policies/public-only-workspace/v1/policy.yaml
+  policy_hash: 095f0cb4693f8753ecad07d0b86a0cb3e83c153f109b5b6e6a102eb819cb6dd2
+  enforcement: protected-runner-required
+  network: api-only
+  secrets: protected-environment
+  container:
+    runtime: docker
+    image: ghcr.io/lorelum/lorelum-benchmark/formal-pi@sha256:a1b869024449d16aa7178941d18a9c10f97555d551b8443e986cc34ca3b99772
+    network: lorelum-formal-egress
+    proxy_url: http://lorelum-egress-proxy:3128
+    allowed_endpoint: api.deepseek.com:443
+    workspace_path: /workspace
+    skill_path: /lorelum/treatment/SKILL.md
+    pids_limit: 256
+    memory_limit: 2g
+dependencies:
+  package: '@earendil-works/pi-coding-agent@1.5.0'
+  manifest: runtime/pi/package.json
+  lockfile: runtime/pi/bun.lock
+  lockfile_sha256: 9c2c23e611fa5dca9b0ead701326f82b926d0716b4dc55f9ece5f7b40ca02dc1
+artifact_storage:
+  uri: s3://required-bucket/lorelum-benchmark/runs
+  mode: immutable-after-upload
+  uploader: s3-object-lock
