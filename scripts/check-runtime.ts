@@ -3,6 +3,7 @@ import { join } from "node:path";
 export const EXPECTED_RUNTIME = { bun: "1.4.4", node: "26.13.0", pi: "1.5.0" } as const;
 
 export const ACTIVE_RUNTIME_ENVIRONMENTS = [
+  "environments/formal-pi-deepseek-v4-pro/v5/environment.yaml",
   "environments/local-pi/v6/environment.yaml",
   "environments/local-wsl-pi/v6/environment.yaml",
   "environments/autonomous-pack/v3/environment.yaml",
