@@ -7,28 +7,22 @@ openspec/
   specs/                      经评审的跨变更稳定 capability 规范
   changes/                    活动变更提案（archive/ 为历史留档）
 schemas/                      机器可读的共享 JSON Schema 契约
-protocol/                     实验设计、对比和发布规则入口
 policies/                     工作区与隔离策略声明（如 public-only-workspace）
 prompts/                      固定运行使用的公开系统提示词模板
 scripts/                      CI 变更分类、运行时校验与 OpenSpec 检查脚本
-src/benchmark/                核心校验器、快照、evaluator、JudgeAgent、outcome 与各类 runner
-  autonomous-pack/            自主 Pack 对照框架（v1 历史组件与 v2 `bench` CLI）
+src/benchmark/                核心校验器、快照、evaluator、outcome 与各类 runner
+  autonomous-pack/            自主 Pack 对照框架（共享组件与 v2 `bench` CLI）
   evaluator/                  版本化共享 evaluator helper
-  judge/                      JudgeAgent 软质量评分与隐私边界校验
-  kernel/                     Candidate Workspace Kernel（profile 与 materializer）
   outcome/                    仓库级 outcome 契约（health / semantic / quality）
-  result-interpreter/         跨轨道结果解释器
-  runner/                     Pi runner（v1/v2、sandbox preflight、staged delivery）
-  treatments/                 Pack-sourced Practice 预处理与校验
-cases/                        升级到 suite 前的可复用任务素材
-treatments/                   版本化 benchmark 条件（baseline、pinned skill、Practice）
+  runner/                     Pi v2 runner 与 sandbox preflight
+treatments/                   版本化 benchmark 条件（baseline、pinned skill）
 environments/                 版本化 runtime、依赖锁与容器/沙箱声明
-runtime/pi/                   沙箱容器专用的最小运行依赖清单与锁文件（与根目录开发依赖解耦）
-experiments/                  已提交的正式实验计划（当前为空占位）
+runtime/
+  pi/                         沙箱容器专用的最小运行依赖清单与锁文件（与根目录开发依赖解耦）
+  autonomous-pack/            自主 Pack 容器入口与离线隔离/出口预检脚本
+experiments/                  已提交的实验计划与 pilot 规划
 incubator/                    已提交的候选任务，不属于默认 suite
-  autonomous-pack/            自主 Pack v2 编码任务候选（如 config-migration-v2、csv-import-v3）
-  practice-injection/         Practice 注入诊断候选
-  calibration-bases/          共享校准基底
+  autonomous-pack/            自主 Pack v2 编码任务候选（config-migration-v2、csv-import-v3、order-refunds-v2）
 suites/<suite>/
   suite.yaml                  suite 元数据和默认活动任务集
   manifests/                  suite 级覆盖度和映射
@@ -36,7 +30,6 @@ suites/<suite>/
     public/                   task.yaml、task.md、starter/
     private/                  evaluator/、oracle.yaml、snapshot.json
 results/records/              不可变且已提交的正式运行元数据
-releases/                     已发布的 manifest、摘要和报告
 Dockerfile.*                  容器化运行与代理镜像定义（formal-pi、autonomous-pack 等）
 artifacts/                    被忽略的日志、patch、trace 和运行产物
 scratch/                      被忽略的一次性探针和临时实验

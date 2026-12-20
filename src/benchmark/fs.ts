@@ -61,3 +61,21 @@ export async function sha256Text(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
+
+/** Generated-output directory names excluded from snapshots and repo starters. */
+export const GENERATED_OUTPUT_DIRS = [
+  "node_modules",
+  "dist",
+  "test-results",
+  "playwright-report",
+  ".vite",
+  ".materialized",
+  ".practice-runtime",
+  ".run-workspaces",
+  "logs",
+] as const;
+
+/** Returns true if a relative path segment list enters a generated-output dir. */
+export function isGeneratedOutput(segments: string[]): boolean {
+  return GENERATED_OUTPUT_DIRS.some((dir) => segments.includes(dir));
+}

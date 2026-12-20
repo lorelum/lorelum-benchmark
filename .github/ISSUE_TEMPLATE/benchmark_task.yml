@@ -17,7 +17,6 @@ body:
       options:
         - Autonomous Pack comparison (`incubator/autonomous-pack/`, `bench` v2)
         - Realistic React Skill comparison (`suites/realistic-react-skill-comparison/`)
-        - Practice injection / JudgeAgent diagnostic (`incubator/practice-injection/`)
         - New track or cross-track infrastructure
     validations:
       required: true

@@ -7,10 +7,11 @@ Pi v2 从 `environments/<id>/v<version>/environment.yaml` 解析环境，并要�
 runtime、模型和 sandbox policy 与请求一致。容器与沙箱运行时依赖已独立至 `runtime/pi/package.json`
 与 `runtime/pi/bun.lock`，与仓库根目录的开发期工具链（`@types/bun`、`oxlint`、`oxfmt`）解耦。
 
-- `formal-pi-deepseek-v4-pro/v5`、`local-pi/v6`、`local-wsl-pi/v6` 与 `autonomous-pack/v3` 固定 Bun `1.4.4`、Node `26.13.0`、
-  Pi `1.5.0` 与 `runtime/pi/bun.lock`；其中 `formal-pi-deepseek-v4-pro/v5` 固定经 run `50484314034`
-  发布的 `runtime/pi/` 镜像 digest。历史 `v1`–`v4` / `v1`–`v5` / `v1`–`v2` 保持原样不改。
-正式运行仍需满足模型快照、隔离和授权门禁。新版本运行时不得修改已记录的 environment manifest。
+- `formal-pi-deepseek-v4-pro/v5`、`local-pi/v6`、`local-wsl-pi/v6` 与 `autonomous-pack/v3` 为当前活跃环境，
+  固定 Bun `1.4.4`、Node `26.13.0`、Pi `1.5.0` 与 `runtime/pi/bun.lock`；其中 `formal-pi-deepseek-v4-pro/v5`
+  固定经 run `50484314034` 发布的 `runtime/pi/` 镜像 digest。
+- 自主 Pack 容器入口脚本与离线预检脚本位于 [`runtime/autonomous-pack/`](../runtime/autonomous-pack/)。
+- 已有正式运行记录的环境版本不可修改；运行时或依赖变化时须递增版本号创建新目录。
 
 ## 重建和检查当前运行时
 

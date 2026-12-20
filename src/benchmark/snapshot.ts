@@ -1,16 +1,6 @@
-import { mkdtemp, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { isAbsolute, join } from "node:path";
-import { hash, materialize, registerMaterializer } from "./kernel/core/v1/core";
-import { resolveCalibrationSets } from "./kernel/core/v1/calibration-fixtures";
-import { isGeneratedOutput } from "./kernel/core/v1/types";
-import { isGeneratedWorkspacePath } from "./kernel/profiles/shared/workspace-generated/v1";
-import { materializeNodeTs, materializeReactVite, nodeTsKind, reactViteKind } from "./kernel/materializers";
-import { resolveInjectionCalibration as resolveInjectionCalibrationV1 } from "./kernel/profiles/injection-calibration/v1/runtime";
-import { resolveInjectionCalibration as resolveInjectionCalibrationV2 } from "./kernel/profiles/injection-calibration/v2/runtime";
-import { resolveSkillTrigger } from "./kernel/profiles/skill-trigger-orchestration/v1/runtime";
-import { resolveTwoStageInjectionCalibration } from "./kernel/profiles/two-stage-injection-calibration/v1/runtime";
-import { joinPath, listDirectories, pathExists, relativePath, sha256Directory, sha256Text, workspaceRoot } from "./fs";
+import { readdir } from "node:fs/promises";
+import { isAbsolute } from "node:path";
+import { isGeneratedOutput, joinPath, listDirectories, pathExists, relativePath, sha256Text, workspaceRoot } from "./fs";
 import { discoverTasks, type TaskLocation } from "./task-discovery";
 
 type Snapshot = {
@@ -18,36 +8,12 @@ type Snapshot = {
   algorithm: "sha256";
   snapshot_id: string;
   files: Record<string, string>;
-  resolved?: ResolvedSnapshot;
 };
 
 type SnapshotV2 = {
   version: 2;
   algorithm: "sha256-merkle";
   snapshot_id: string;
-  resolved?: ResolvedSnapshot;
-};
-
-type KernelDeclaration = {
-  core: "v1";
-  profile: string;
-  materializer_kind: string;
-};
-
-type ResolvedSnapshot = {
-  core_version: string;
-  core_hash: string;
-  profile: string;
-  materializer_kind: string;
-  input_hash: string;
-  materialized_output_hash: string;
-  profile_input_hash?: string;
-  calibration_sets_hash?: string;
-};
-
-type KernelResolution = {
-  declaration: KernelDeclaration;
-  declarationPath: string;
 };
 
 type CandidateLocation = {
@@ -67,13 +33,9 @@ const incubatorMode = argumentsList.includes("--incubator");
 const [group, reference] = argumentsList.filter((argument) => !argument.startsWith("--"));
 const failures: string[] = [];
 
-registerMaterializer({ kind: reactViteKind, materialize: materializeReactVite });
-registerMaterializer({ kind: nodeTsKind, materialize: materializeNodeTs });
-
 async function discoverCandidates(): Promise<CandidateLocation[]> {
   const candidates: CandidateLocation[] = [];
   for (const track of await listDirectories(joinPath(workspaceRoot, "incubator"))) {
-    if (track === "calibration-bases") continue;
     const candidatesPath = joinPath(workspaceRoot, "incubator", track);
     for (const candidate of await listDirectories(candidatesPath)) {
       candidates.push({ track, reference: candidate, path: joinPath(candidatesPath, candidate) });
@@ -120,13 +82,12 @@ async function snapshotFileDigest(path: string, canonicalizeText: boolean): Prom
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function snapshotFiles(target: SnapshotTarget, profile?: string, canonicalizeText = true): Promise<Record<string, string>> {
+async function snapshotFiles(target: SnapshotTarget, canonicalizeText = true): Promise<Record<string, string>> {
   const files = await listSnapshotFiles(target.path);
   const included = files.filter((file) => {
     if (file === "private/snapshot.json") return false;
     const segments = file.split("/");
-    if (profile === "two-stage-injection-calibration/v1" ? isGeneratedWorkspacePath(segments.join("/")) : isGeneratedOutput(segments)) return false;
-    if ((profile === "injection-calibration/v1" || profile === "injection-calibration/v2" || profile === "two-stage-injection-calibration/v1") && file.startsWith("private/practices/")) return false;
+    if (isGeneratedOutput(segments)) return false;
     // 证据索引在候选输入执行后才写入，不得使该输入对应的快照失效。
     return target.kind !== "incubator-candidate" || !file.startsWith("private/evidence-index/");
   }).sort();
@@ -138,7 +99,6 @@ async function snapshotId(files: Record<string, string>): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", content);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
-
 
 function assertCanonicalPath(file: string, label: string): void {
   const normalized = file.replaceAll("\\", "/");
@@ -183,87 +143,8 @@ async function combineTreeLayer(layer: string[]): Promise<string> {
   return combineTreeLayer(next);
 }
 
-function declarationPath(target: SnapshotTarget): string {
-  return target.kind === "incubator-candidate"
-    ? joinPath(target.path, "private", "candidate.yaml")
-    : joinPath(target.path, "public", "task.yaml");
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-async function readKernelDeclaration(target: SnapshotTarget): Promise<KernelResolution | null> {
-  const manifestPath = declarationPath(target);
-  const file = Bun.file(manifestPath);
-  if (!(await file.exists())) return null;
-  let doc: Record<string, unknown>;
-  try {
-    const parsed = Bun.YAML.parse(await file.text());
-    if (!isRecord(parsed)) throw new Error("declaration must be a YAML object");
-    doc = parsed;
-  } catch (error) {
-    throw new Error(`Invalid declaration ${relativePath(manifestPath)}: ${error instanceof Error ? error.message : String(error)}`);
-  }
-  if (!("kernel" in doc)) return null;
-  if (!isRecord(doc.kernel)) throw new Error(`Invalid kernel declaration in ${relativePath(manifestPath)}`);
-  const kernel = doc.kernel;
-  if (kernel.core !== "v1") throw new Error(`Unsupported kernel core in ${relativePath(manifestPath)}: ${String(kernel.core)}`);
-  if (kernel.profile !== "injection-calibration/v1" && kernel.profile !== "injection-calibration/v2" && kernel.profile !== "treatment-comparison/v1" && kernel.profile !== "skill-trigger-orchestration/v1" && kernel.profile !== "two-stage-injection-calibration/v1") throw new Error(`Unsupported kernel profile in ${relativePath(manifestPath)}: ${String(kernel.profile)}`);
-  if (kernel.materializer_kind !== reactViteKind && kernel.materializer_kind !== nodeTsKind) throw new Error(`Unsupported materializer_kind in ${relativePath(manifestPath)}: ${String(kernel.materializer_kind)}`);
-  return {
-    declaration: { core: "v1", profile: kernel.profile, materializer_kind: kernel.materializer_kind },
-    declarationPath: manifestPath,
-  };
-}
-
-async function computeResolvedSnapshot(target: SnapshotTarget, resolution: KernelResolution): Promise<ResolvedSnapshot> {
-  const { declaration, declarationPath: kernelDeclarationPath } = resolution;
-  const publicTaskPath = joinPath(target.path, "public", "task.md");
-  const publicStarterPath = joinPath(target.path, "public", "starter");
-  const outputPath = await mkdtemp(join(tmpdir(), "lorelum-resolved-workspace-"));
-  try {
-    const calibrationSets = await resolveCalibrationSets(target.path);
-    await materialize({
-      candidatePath: target.path,
-      publicTaskPath,
-      publicStarterPath,
-      outputPath,
-      materializerKind: declaration.materializer_kind,
-    });
-    const coreHash = await sha256Directory(join(import.meta.dir, "kernel", "core", "v1"));
-    const resolved = await hash({
-      candidatePath: target.path,
-      declarationPath: kernelDeclarationPath,
-      publicTaskPath,
-      publicStarterPath,
-      coreVersion: declaration.core,
-      coreHash,
-      profile: declaration.profile,
-      materializerKind: declaration.materializer_kind,
-      workspacePath: outputPath,
-      ...(calibrationSets ? { calibrationSetsHash: calibrationSets.calibrationSetsHash } : {}),
-    });
-    const profileInputHash = declaration.profile === "injection-calibration/v1" || declaration.profile === "injection-calibration/v2"
-      ? (await (declaration.profile === "injection-calibration/v2" ? resolveInjectionCalibrationV2 : resolveInjectionCalibrationV1)(target.path)).profile_input_hash
-      : declaration.profile === "skill-trigger-orchestration/v1"
-        ? (await resolveSkillTrigger(target.path)).profile_input_hash
-        : declaration.profile === "two-stage-injection-calibration/v1"
-          ? (await resolveTwoStageInjectionCalibration(target.path)).profile_input_hash
-          : undefined;
-    return {
-      core_version: resolved.coreVersion,
-      core_hash: resolved.coreHash,
-      profile: resolved.profile,
-      materializer_kind: resolved.materializerKind,
-      input_hash: resolved.inputHash,
-      materialized_output_hash: resolved.materializedOutputHash,
-      ...(profileInputHash ? { profile_input_hash: profileInputHash } : {}),
-      ...(resolved.calibrationSetsHash ? { calibration_sets_hash: resolved.calibrationSetsHash } : {}),
-    };
-  } finally {
-    await rm(outputPath, { force: true, recursive: true });
-  }
 }
 
 const allTasks: SnapshotTarget[] = (await discoverTasks()).map((task: TaskLocation) => ({
@@ -298,15 +179,12 @@ for (const target of selectedTargets) {
     }
   }
   let files: Record<string, string>;
-  let resolved: ResolvedSnapshot | undefined;
   let treeRoot: string | undefined;
   try {
-    const declaration = await readKernelDeclaration(target);
     // During verification, the stored snapshot version owns the digest policy.
     // The CLI flag only selects the format for a new snapshot.
     const useV2Digest = writeMode ? v2Mode : storedSnapshot?.version === 2;
-    files = await snapshotFiles(target, declaration?.declaration.profile, !useV2Digest);
-    resolved = declaration ? await computeResolvedSnapshot(target, declaration) : undefined;
+    files = await snapshotFiles(target, !useV2Digest);
     if (useV2Digest && writeMode) {
       await assertNoSymlinks(target.path);
       treeRoot = await canonicalTreeRoot(files);
@@ -316,13 +194,13 @@ for (const target of selectedTargets) {
     continue;
   }
   if (v2Mode && writeMode) {
-    const document: SnapshotV2 = { version: 2, algorithm: "sha256-merkle", snapshot_id: treeRoot!, ...(resolved ? { resolved } : {}) };
+    const document: SnapshotV2 = { version: 2, algorithm: "sha256-merkle", snapshot_id: treeRoot! };
     await Bun.write(snapshotPath, `${JSON.stringify(document, null, 2)}\n`);
     console.log(`Wrote ${relativePath(snapshotPath)}`);
     continue;
   }
 
-  const document: Snapshot = { version: 1, algorithm: "sha256", snapshot_id: await snapshotId(files), files, ...(resolved ? { resolved } : {}) };
+  const document: Snapshot = { version: 1, algorithm: "sha256", snapshot_id: await snapshotId(files), files };
 
   if (writeMode) {
     await Bun.write(snapshotPath, `${JSON.stringify(document, null, 2)}\n`);
@@ -353,16 +231,6 @@ for (const target of selectedTargets) {
     } catch (error) {
       failures.push(error instanceof Error ? error.message : String(error));
     }
-    const expectedResolved = isRecord(parsed.resolved) ? parsed.resolved as ResolvedSnapshot : undefined;
-    if (resolved && expectedResolved) {
-      for (const key of ["core_version", "core_hash", "profile", "materializer_kind", "input_hash", "materialized_output_hash", "profile_input_hash", "calibration_sets_hash"] as const) {
-        if (expectedResolved[key] !== resolved[key]) failures.push(`Resolved snapshot mismatch: ${relativePath(snapshotPath)}/${key}`);
-      }
-    } else if (resolved && !expectedResolved) {
-      failures.push(`Missing resolved snapshot: ${relativePath(snapshotPath)}`);
-    } else if (!resolved && expectedResolved) {
-      failures.push(`Unexpected resolved snapshot: ${relativePath(snapshotPath)}`);
-    }
     continue;
   }
 
@@ -377,15 +245,6 @@ for (const target of selectedTargets) {
   const allFiles = new Set([...Object.keys(expectedFiles), ...Object.keys(files)]);
   for (const file of [...allFiles].sort()) {
     if (expectedFiles[file] !== files[file]) failures.push(`Snapshot mismatch: ${relativePath(target.path)}/${file}`);
-  }
-  if (resolved && expected.resolved) {
-    for (const key of ["core_version", "core_hash", "profile", "materializer_kind", "input_hash", "materialized_output_hash", "profile_input_hash", "calibration_sets_hash"] as const) {
-      if (expected.resolved[key] !== resolved[key]) failures.push(`Resolved snapshot mismatch: ${relativePath(snapshotPath)}/${key}`);
-    }
-  } else if (resolved && !expected.resolved) {
-    failures.push(`Missing resolved snapshot: ${relativePath(snapshotPath)}`);
-  } else if (!resolved && expected.resolved) {
-    failures.push(`Unexpected resolved snapshot: ${relativePath(snapshotPath)}`);
   }
 }
 

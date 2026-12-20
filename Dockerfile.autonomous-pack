@@ -22,7 +22,7 @@ COPY src/benchmark/autonomous-pack/v1/index-archive.ts /opt/autonomous-pack/src/
 COPY src/benchmark/autonomous-pack/v1/index-restore.ts /opt/autonomous-pack/src/benchmark/autonomous-pack/v1/index-restore.ts
 COPY src/benchmark/autonomous-pack/v1/agent-bootstrap.ts /opt/autonomous-pack/src/benchmark/autonomous-pack/v1/agent-bootstrap.ts
 COPY src/benchmark/autonomous-pack/v1/lore-extension.ts /opt/autonomous-pack/src/benchmark/autonomous-pack/v1/lore-extension.ts
-COPY environments/autonomous-pack/v1/entrypoint.sh /usr/local/bin/autonomous-pack-entrypoint
+COPY runtime/autonomous-pack/entrypoint.sh /usr/local/bin/autonomous-pack-entrypoint
 RUN chmod 755 /usr/local/bin/autonomous-pack-entrypoint
 ENV HOME=/tmp/lorelum/home \
     XDG_CONFIG_HOME=/tmp/lorelum/home/.config \
